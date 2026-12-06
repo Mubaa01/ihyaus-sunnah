@@ -161,12 +161,6 @@ const HomePage = () => {
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
-                to="/donate"
-                className="inline-flex h-12 items-center justify-center rounded-lg bg-yellow-400 px-6 text-sm font-semibold text-primary transition-colors hover:bg-goldSoft"
-              >
-                Donate now
-              </Link>
-              <Link
                 to="/about"
                 className="inline-flex h-12 items-center justify-center rounded-lg border border-white/35 px-6 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-primary"
               >

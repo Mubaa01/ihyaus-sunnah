@@ -221,12 +221,6 @@ const HeroSection = () => {
                   <FiArrowRight />
                 </Link>
 
-                <Link
-                  to="/donate"
-                  className="inline-flex h-11 items-center justify-center rounded-lg border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-primary"
-                >
-                  Support Our Mission
-                </Link>
               </motion.div>
 
               <motion.div

@@ -119,16 +119,6 @@ const Navbar = () => {
                 </NavLink>
               ))}
 
-              {/* ACTIONS */}
-              <div className="flex items-center gap-2.5 ml-2 xl:ml-4">
-
-                <Link to="/donate">
-                  <button className="btn-primary px-5 py-2.5">
-                    Donate
-                  </button>
-                </Link>
-
-              </div>
             </nav>
 
             {/* MOBILE BUTTON */}
@@ -226,11 +216,6 @@ const Navbar = () => {
             {/* CTA */}
             <div className="mt-auto pt-10 space-y-4">
 
-              <Link to="/donate">
-                <button className="w-full btn-primary mb-8">
-                  Support the Foundation
-                </button>
-              </Link>
               {/* ARABIC */}
               <div className="pt-8 border-t border-gray-200 text-center">
                 <p

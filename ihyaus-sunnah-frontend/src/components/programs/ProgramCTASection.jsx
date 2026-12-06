@@ -66,14 +66,8 @@ const ProgramCTASection = ({ program }) => {
             </button>
           </a>
 
-          {program?.status === "completed" ? (
+          {program?.status === "completed" && (
             <Link to="/programs">
-              <button className="btn-secondary px-10 py-4 text-lg shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl">
-                {copy.secondary}
-              </button>
-            </Link>
-          ) : (
-            <Link to="/donate">
               <button className="btn-secondary px-10 py-4 text-lg shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl">
                 {copy.secondary}
               </button>

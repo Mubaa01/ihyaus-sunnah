@@ -422,12 +422,6 @@ const AboutPage = () => {
             </p>
 
             <div className="flex flex-wrap justify-center gap-5">
-              <Link to="/donate">
-                <button className="btn-primary">
-                  Support The Foundation
-                </button>
-              </Link>
-
               <Link to="/programs">
                 <button className="btn-outline flex items-center gap-2">
                   Explore Programs

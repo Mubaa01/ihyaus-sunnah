@@ -10,7 +10,6 @@ import ProgramDetailsPage from './pages/public/ProgramDetailsPage'
 import StudentResearchPage from './pages/public/StudentResearchPage'
 import MediaLibraryPage from './pages/public/MediaLibraryPage'
 import StaffDirectoryPage from './pages/public/StaffDirectoryPage'
-import DonatePage from './pages/public/DonatePage'
 import StaffDetailsPage from './pages/public/StaffDetailsPage'
 
 // Admin Pages
@@ -48,7 +47,7 @@ function AppRoutes() {
         <Route path="/staff" element={<StaffDirectoryPage />} />
         <Route path="/lectures" element={<Navigate to="/" replace />} />
         <Route path="/lectures/:id" element={<Navigate to="/" replace />} />
-        <Route path="/donate" element={<DonatePage />} />
+        <Route path="/donate" element={<Navigate to="/" replace />} />
         <Route path="/staff/:id" element={<StaffDetailsPage />} />
         <Route path="/staff/profile/:id" element={<StaffDetailsPage />} />
       </Route>

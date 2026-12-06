@@ -182,11 +182,6 @@ const ProgramsPage = () => {
                 <FiArrowRight />
               </a>
 
-              <Link to="/donate">
-                <button className="btn-outline-light">
-                  Support Our Programs
-                </button>
-              </Link>
             </motion.div>
           </div>
         </div>

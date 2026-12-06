@@ -418,32 +418,6 @@ const StaffProfilePage = () => {
 
               </div>
 
-              {/* CTA */}
-              <div className="relative overflow-hidden rounded-[32px] bg-primary p-8 text-white">
-
-                <div className="absolute inset-0 bg-gradient-to-br from-gold/10 to-transparent" />
-
-                <div className="relative">
-
-                  <h3 className="text-2xl font-bold mb-4">
-                    Support Our Mission
-                  </h3>
-
-                  <p className="text-gray-200 mb-8 leading-relaxed">
-                    Help us continue building authentic Islamic education, community development, and student mentorship programs.
-                  </p>
-
-                  <Link
-                    to="/donate"
-                    className="btn-primary inline-block"
-                  >
-                    Support Foundation
-                  </Link>
-
-                </div>
-
-              </div>
-
             </div>
 
           </div>
