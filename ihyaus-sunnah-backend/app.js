@@ -73,6 +73,10 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 // COOKIE
 app.use(cookieParser());
 
+app.get("/api/health", (_req, res) => {
+  res.json({ success: true, service: "ihyaus-sunnah-api", status: "ok" });
+});
+
 // ROUTES
 app.use("/api/staff", staffRoutes);
 app.use("/api/auth", authRoutes);

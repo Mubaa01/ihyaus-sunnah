@@ -1,10 +1,14 @@
 // src/services/api.js
 // Central API service for all backend communication
 
+const configuredApiUrl = (import.meta.env.VITE_API_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
+const isLocalApiUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(configuredApiUrl);
 const API_BASE_URL =
-  (import.meta.env.VITE_API_URL || "http://localhost:4000/api")
-    .trim()
-    .replace(/\/+$/, "");
+  import.meta.env.PROD && (!configuredApiUrl || isLocalApiUrl)
+    ? "/api"
+    : configuredApiUrl || "http://localhost:4000/api";
 
 const normalizeErrorMessage = (data, status) => {
   const rawMessage =

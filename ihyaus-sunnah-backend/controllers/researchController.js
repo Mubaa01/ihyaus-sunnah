@@ -199,6 +199,11 @@ export const getTelegramResearchPdf = async (req, res) => {
       "Content-Disposition",
       `${disposition}; filename="${asciiFileName}"; filename*=UTF-8''${encodeURIComponent(fileName)}`
     );
+    res.removeHeader("X-Frame-Options");
+    res.setHeader(
+      "Content-Security-Policy",
+      "frame-ancestors https://ihyau.netlify.app https://*.netlify.app http://localhost:5173 http://localhost:4173 http://localhost:3000"
+    );
     res.setHeader("Content-Length", fileBuffer.length);
     res.setHeader("Cache-Control", "private, max-age=300");
     res.setHeader("X-Content-Type-Options", "nosniff");

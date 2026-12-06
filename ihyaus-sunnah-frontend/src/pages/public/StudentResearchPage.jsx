@@ -24,16 +24,37 @@ import {
 } from "../../constants/researchOptions"
 import { getResearchImageUrl, getResearchPdfUrl } from "../../utils/researchPdfStorage"
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:4000/api")
+const configuredApiUrl = (import.meta.env.VITE_API_URL || "")
   .trim()
   .replace(/\/+$/, "")
+const isLocalApiUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(configuredApiUrl)
+const API_BASE_URL =
+  import.meta.env.PROD && (!configuredApiUrl || isLocalApiUrl)
+    ? "/api"
+    : configuredApiUrl || "http://localhost:4000/api"
 const API_ORIGIN = API_BASE_URL.replace(/\/api$/, "")
+
+const isSafePdfUrl = (url) => {
+  if (!url) return false
+
+  try {
+    const parsedUrl = new URL(url, window.location.origin)
+    return ["http:", "https:", "blob:"].includes(parsedUrl.protocol)
+  } catch {
+    return false
+  }
+}
 
 const resolveStoredPdfUrl = (url) => {
   if (!url) return ""
-  if (url.startsWith("/api/")) return `${API_ORIGIN}${url}`
-  if (url.startsWith("/")) return `${API_BASE_URL}${url}`
-  return url
+
+  const resolvedUrl = url.startsWith("/api/")
+    ? `${API_ORIGIN}${url}`
+    : url.startsWith("/")
+      ? `${API_BASE_URL}${url}`
+      : url
+
+  return isSafePdfUrl(resolvedUrl) ? resolvedUrl : ""
 }
 
 const isTelegramResolverUrl = (item) =>
@@ -113,6 +134,63 @@ const ResearchCoverPreview = ({ imageSrc, pdfSrc, title, isResolving }) => {
 }
 
 const ResearchPdfReader = ({ document, onClose }) => {
+  const [isChecking, setIsChecking] = useState(false)
+  const [loadError, setLoadError] = useState("")
+
+  useEffect(() => {
+    let cancelled = false
+
+    const checkPdf = async () => {
+      setLoadError("")
+
+      if (!document?.pdfSrc) return
+
+      // External PDF hosts may not allow cross-origin preflight requests; the
+      // browser iframe remains the source of truth for those URLs.
+      if (!document.pdfSrc.startsWith(API_ORIGIN)) return
+
+      setIsChecking(true)
+
+      try {
+        const healthResponse = await fetch(`${API_BASE_URL}/health`, {
+          credentials: "include",
+        })
+
+        if (!healthResponse.ok) {
+          throw new Error("The backend health check failed")
+        }
+
+        const response = await fetch(document.pdfSrc, {
+          method: "HEAD",
+          credentials: "include",
+        })
+
+        if (!response.ok) {
+          throw new Error(`PDF request failed with status ${response.status}`)
+        }
+
+        const contentType = response.headers.get("content-type") || ""
+        if (contentType && !contentType.toLowerCase().includes("pdf")) {
+          throw new Error("The server did not return a PDF")
+        }
+      } catch {
+        if (!cancelled) {
+          setLoadError(
+            "This PDF could not be reached. Please make sure the backend is running on port 4000 and try again."
+          )
+        }
+      } finally {
+        if (!cancelled) setIsChecking(false)
+      }
+    }
+
+    checkPdf()
+
+    return () => {
+      cancelled = true
+    }
+  }, [document?.pdfSrc])
+
   if (!document) return null
 
   return (
@@ -147,12 +225,40 @@ const ResearchPdfReader = ({ document, onClose }) => {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 bg-neutral-100">
-          <iframe
-            src={getPdfPreviewUrl(document.pdfSrc)}
-            title={`${document.title} reader`}
-            className="h-full w-full bg-white"
-          />
+        <div className="relative min-h-0 flex-1 bg-neutral-100">
+          {isChecking && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-100 p-6 text-center text-sm text-gray-600">
+              Checking PDF availability…
+            </div>
+          )}
+
+          {loadError ? (
+            <div className="flex h-full items-center justify-center p-6 text-center">
+              <div className="max-w-lg rounded-2xl border border-red-100 bg-red-50 p-8 text-red-700">
+                <p className="text-lg font-semibold">Unable to open this PDF</p>
+                <p className="mt-3 text-sm leading-6">{loadError}</p>
+                <a
+                  href={document.downloadSrc}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-5 inline-flex rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white"
+                >
+                  Try download instead
+                </a>
+              </div>
+            </div>
+          ) : (
+            <iframe
+              src={getPdfPreviewUrl(document.pdfSrc)}
+              title={`${document.title} reader`}
+              className="h-full w-full bg-white"
+              onError={() =>
+                setLoadError(
+                  "The PDF could not be rendered by the browser. Try downloading the file instead."
+                )
+              }
+            />
+          )}
         </div>
       </div>
     </div>
