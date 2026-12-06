@@ -89,15 +89,6 @@ const Footer = () => {
                 </Link>
               </li>
 
-              <li>
-                <Link
-                  to="/lectures"
-                  className="text-gray-300 hover:text-yellow-400 transition"
-                >
-                  Lectures
-                </Link>
-              </li>
-
             </ul>
           </div>
 

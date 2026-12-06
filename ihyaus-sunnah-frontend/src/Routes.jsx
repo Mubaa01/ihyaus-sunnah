@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Routes, Route } from 'react-router-dom'
 import PublicLayout from './components/layout/PublicLayout'
 import AdminLayout from './components/layout/AdminLayout'
 
@@ -10,8 +10,6 @@ import ProgramDetailsPage from './pages/public/ProgramDetailsPage'
 import StudentResearchPage from './pages/public/StudentResearchPage'
 import MediaLibraryPage from './pages/public/MediaLibraryPage'
 import StaffDirectoryPage from './pages/public/StaffDirectoryPage'
-import MajlisSchedulePage from './pages/public/MajlisSchedulePage'
-import MajlisDetailsPage from './pages/public/MajlisDetailsPage'
 import DonatePage from './pages/public/DonatePage'
 import StaffDetailsPage from './pages/public/StaffDetailsPage'
 
@@ -48,8 +46,8 @@ function AppRoutes() {
         <Route path="/media-library" element={<MediaLibraryPage />} />
         <Route path="/media-library/audio/:trusteeId" element={<MediaLibraryPage />} />
         <Route path="/staff" element={<StaffDirectoryPage />} />
-        <Route path="/lectures" element={<MajlisSchedulePage />} />
-        <Route path="/lectures/:id" element={<MajlisDetailsPage />} />
+        <Route path="/lectures" element={<Navigate to="/" replace />} />
+        <Route path="/lectures/:id" element={<Navigate to="/" replace />} />
         <Route path="/donate" element={<DonatePage />} />
         <Route path="/staff/:id" element={<StaffDetailsPage />} />
         <Route path="/staff/profile/:id" element={<StaffDetailsPage />} />
