@@ -11,6 +11,9 @@ import StudentResearchPage from './pages/public/StudentResearchPage'
 import MediaLibraryPage from './pages/public/MediaLibraryPage'
 import StaffDirectoryPage from './pages/public/StaffDirectoryPage'
 import StaffDetailsPage from './pages/public/StaffDetailsPage'
+import OrganizationPage from './pages/public/OrganizationPage'
+import FeatureUnavailablePage from './pages/public/FeatureUnavailablePage'
+import NotFoundPage from './pages/public/NotFoundPage'
 
 // Admin Pages
 import LoginPage from './pages/admin/LoginPage'
@@ -45,11 +48,37 @@ function AppRoutes() {
         <Route path="/media-library" element={<MediaLibraryPage />} />
         <Route path="/media-library/audio/:trusteeId" element={<MediaLibraryPage />} />
         <Route path="/staff" element={<StaffDirectoryPage />} />
-        <Route path="/lectures" element={<Navigate to="/" replace />} />
-        <Route path="/lectures/:id" element={<Navigate to="/" replace />} />
-        <Route path="/donate" element={<Navigate to="/" replace />} />
+        <Route path="/organization" element={<OrganizationPage />} />
+        <Route
+          path="/lectures"
+          element={
+            <FeatureUnavailablePage
+              title="Majlis schedule unavailable"
+              description="The public Majlis schedule is temporarily offline while it is being prepared for relaunch. Please return later for the latest learning-circle information."
+            />
+          }
+        />
+        <Route
+          path="/lectures/:id"
+          element={
+            <FeatureUnavailablePage
+              title="Majlis details unavailable"
+              description="This Majlis detail page is temporarily unavailable because the public schedule is currently offline."
+            />
+          }
+        />
+        <Route
+          path="/donate"
+          element={
+            <FeatureUnavailablePage
+              title="Donations are temporarily unavailable"
+              description="Online donation actions are currently paused. Please return to the Foundation website for information about our programs and mission."
+            />
+          }
+        />
         <Route path="/staff/:id" element={<StaffDetailsPage />} />
         <Route path="/staff/profile/:id" element={<StaffDetailsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
 
       {/* Login Route */}

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FiArrowRight, FiBookOpen, FiHeart, FiUsers } from "react-icons/fi";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const highlights = [
   {
@@ -22,14 +22,25 @@ const highlights = [
 ];
 
 const HeroSection = () => {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
+
+    updatePreference();
+    mediaQuery.addEventListener?.("change", updatePreference);
+    return () => mediaQuery.removeEventListener?.("change", updatePreference);
+  }, []);
+
   const entry = (delay) => ({
-    hidden: { opacity: 0, y: 18 },
+    hidden: prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: 0.6,
-        delay,
+        duration: prefersReducedMotion ? 0 : 0.6,
+        delay: prefersReducedMotion ? 0 : delay,
       },
     },
   });
@@ -86,7 +97,7 @@ const HeroSection = () => {
       {/* Background */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <video
-          autoPlay
+          autoPlay={!prefersReducedMotion}
           loop
           muted
           playsInline
@@ -215,7 +226,7 @@ const HeroSection = () => {
               >
                 <Link
                   to="/programs"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg btn-primary px-5 text-sm font-semibold text-primary"
+                  className="btn-primary inline-flex h-11 items-center justify-center gap-2 px-5 text-sm font-semibold"
                 >
                   View Programs
                   <FiArrowRight />
@@ -224,7 +235,7 @@ const HeroSection = () => {
               </motion.div>
 
               <motion.div
-                className="mt-10 flex flex-wrap row-3 gap-6 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md"
+                className="mt-10 grid grid-cols-1 gap-6 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md sm:grid-cols-3"
                 initial="hidden"
                 animate="visible"
                 variants={entry(1.3)}
@@ -285,10 +296,10 @@ const HeroSection = () => {
                 src="/ihyau.svg"
                 alt="Ihyaussunnah Foundation"
                 className="relative z-10 h-auto w-[clamp(180px,35vw,520px)]"
-                animate={{ y: [0, -12, 0] }}
-                transition={{
-                  duration: 6,
-                  repeat: Infinity,
+              animate={prefersReducedMotion ? undefined : { y: [0, -12, 0] }}
+              transition={{
+                  duration: prefersReducedMotion ? 0 : 6,
+                  repeat: prefersReducedMotion ? 0 : Infinity,
                   ease: "easeInOut",
                 }}
               />

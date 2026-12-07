@@ -58,6 +58,11 @@ textarea {
   @apply font-sans;
 }
 
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #B45309;
+  outline-offset: 3px;
+}
+
 /* =========================
    REUSABLE CONTAINERS
 ========================= */
@@ -466,4 +471,19 @@ textarea {
 }
 
 .text-goldSoft { color: #f6c54b; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
