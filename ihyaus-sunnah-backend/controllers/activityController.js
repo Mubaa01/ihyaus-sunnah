@@ -15,8 +15,11 @@ export const getActivities = async (req, res) => {
 export const addActivity = async (req, res) => {
   try {
     const activity = new Activity({
-      ...req.body,
-      user: req.user?.userId || req.body.user,
+      type: req.body.type,
+      action: req.body.action,
+      details: req.body.details,
+      reference: req.body.reference,
+      user: req.user.userId,
     });
     await activity.save();
     res.status(201).json(activity);

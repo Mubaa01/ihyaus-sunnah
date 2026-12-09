@@ -58,6 +58,15 @@ const normalizeErrorMessage = (data, status) => {
   return message;
 };
 
+const getCookie = (name) => {
+  const prefix = `${name}=`;
+  return document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(prefix))
+    ?.slice(prefix.length) || "";
+};
+
 // ==================== API CALL HELPER ====================
 
 const apiCall = async (endpoint, options = {}) => {
@@ -87,6 +96,11 @@ const apiCall = async (endpoint, options = {}) => {
     !(mergedOptions.body instanceof FormData)
   ) {
     mergedOptions.headers["Content-Type"] = "application/json";
+  }
+
+  if (!["GET", "HEAD", "OPTIONS"].includes((mergedOptions.method || "GET").toUpperCase())) {
+    const csrfToken = getCookie("csrfToken");
+    if (csrfToken) mergedOptions.headers["X-CSRF-Token"] = csrfToken;
   }
 
   try {

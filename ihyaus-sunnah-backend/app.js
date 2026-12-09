@@ -16,6 +16,7 @@ import majlisRoutes from "./routes/majlisRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import completedMajlisRoutes from "./routes/completedMajlisRoutes.js";
+import { csrfProtection } from "./middleware/csrfMiddleware.js";
 
 const app = express();
 const isProduction = process.env.NODE_ENV === "production";
@@ -40,15 +41,9 @@ const isAllowedOrigin = (origin) => {
   if (!isProduction) return true;
 
   try {
-    const url = new URL(origin);
-    const isLocalDevelopment =
-      url.protocol === "http:" &&
-      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-
+    new URL(origin);
     return (
-      isLocalDevelopment ||
       origin === "https://ihyau.netlify.app" ||
-      origin.endsWith("--ihyau.netlify.app") ||
       configuredOrigins.includes(origin)
     );
   } catch {
@@ -72,6 +67,7 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // COOKIE
 app.use(cookieParser());
+app.use(csrfProtection({ isAllowedOrigin }));
 
 app.get("/api/health", (_req, res) => {
   res.json({ success: true, service: "ihyaus-sunnah-api", status: "ok" });
@@ -91,11 +87,16 @@ app.use("/api/completed-majlis", completedMajlisRoutes);
 
 // GLOBAL ERROR HANDLING MIDDLEWARE
 app.use((err, req, res, _next) => {
-  console.error("Unhandled App Error:", err);
+  console.error("Unhandled App Error:", {
+    message: err.message,
+    status: err.status || err.statusCode || 500,
+    method: req.method,
+    path: req.path,
+  });
   const status = err.status || err.statusCode || 500;
   return res.status(status).json({
     success: false,
-    message: err.message || "Internal server error",
+    message: status >= 500 ? "Internal server error" : (err.message || "Request failed"),
   });
 });
 

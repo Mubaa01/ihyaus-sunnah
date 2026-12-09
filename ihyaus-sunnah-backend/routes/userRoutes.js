@@ -9,7 +9,6 @@ import {
   deleteUser
 } from "../controllers/userController.js";
 import { authenticate, authorize } from "../middleware/authMiddleware.js";
-import { authorizeCrud } from "../middleware/crudAuthorization.js";
 
 const router = express.Router();
 
@@ -28,12 +27,12 @@ router.patch("/me/profile", updateCurrentUser);
 router.get("/:id", getUserById);
 
 // Update user role (requires director or admin role)
-router.patch("/:id/role", authorizeCrud, updateUserRole);
+router.patch("/:id/role", authorize(["director"]), updateUserRole);
 
 // Toggle user active status (requires director or admin role)
-router.patch("/:id/active", authorizeCrud, toggleUserActive);
+router.patch("/:id/active", authorize(["director"]), toggleUserActive);
 
 // Delete user (requires director or admin role)
-router.delete("/:id", authorizeCrud, deleteUser);
+router.delete("/:id", authorize(["director"]), deleteUser);
 
 export default router;

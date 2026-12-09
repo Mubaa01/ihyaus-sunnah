@@ -1,6 +1,8 @@
 import { Staff } from "../models/Staff.js";
 import { staffSchema } from "../validators/staffValidator.js";
 import mongoose from "mongoose";
+import { pickAllowedFields } from "../utils/pickAllowedFields.js";
+import { isAdminUser } from "../middleware/authMiddleware.js";
 
 
 const roleOrderMap = {
@@ -11,6 +13,9 @@ const roleOrderMap = {
   "staff-ii": 5,
   "staff-iii": 6
 };
+
+const PUBLIC_STAFF_FIELDS = "name role position sections bio image";
+const staffProjection = (req) => (isAdminUser(req.user) ? "" : PUBLIC_STAFF_FIELDS);
 
 export const createStaff = async (req, res) => {
   try {
@@ -38,6 +43,7 @@ export const getAllStaff = async (req, res) => {
 
     const [staff, total] = await Promise.all([
       Staff.find()
+        .select(staffProjection(req))
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -73,6 +79,7 @@ export const getFilteredStaff = async (req, res) => {
 
     const [staff, total] = await Promise.all([
       Staff.find(filter)
+        .select(staffProjection(req))
         .skip(skip)
         .limit(limit)
         .lean(),
@@ -104,7 +111,7 @@ export const getStaffById = async (req, res) => {
       return res.status(400).json({ message: "Invalid ID" });
     }
 
-    const staff = await Staff.findById(id);
+    const staff = await Staff.findById(id).select(staffProjection(req));
 
     if (!staff) {
       return res.status(404).json({ message: "Not found" });
@@ -121,23 +128,20 @@ export const getStaffById = async (req, res) => {
 export const updateStaff = async (req, res) => {
   try {
     const { id } = req.params;
-    console.log("[updateStaff] Updating staff:", id, req.body);
-
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({ message: "Invalid ID" });
     }
 
+    const updates = pickAllowedFields(req.body, ["name", "phone", "email", "address", "role", "position", "department", "sections", "bio", "maritalStatus", "image", "occupation", "academicStatus"]);
     const updated = await Staff.findByIdAndUpdate(
       id,
-      req.body,
+      updates,
       { new: true, runValidators: true }
     );
 
     if (!updated) {
       return res.status(404).json({ message: "Not found" });
     }
-
-    console.log("[updateStaff] Updated staff:", updated);
 
     res.json({
       success: true,

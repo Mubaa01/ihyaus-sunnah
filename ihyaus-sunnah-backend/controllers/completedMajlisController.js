@@ -1,6 +1,7 @@
 // controllers/completedMajlisController.js
 
 import { CompletedMajlis } from "../models/CompletedMajlis.js";
+import { pickAllowedFields } from "../utils/pickAllowedFields.js";
 
 
 // ========================================
@@ -8,7 +9,9 @@ import { CompletedMajlis } from "../models/CompletedMajlis.js";
 // ========================================
 export const createCompletedMajlis = async (req, res) => {
   try {
-    const completedMajlis = await CompletedMajlis.create(req.body);
+    const completedMajlis = await CompletedMajlis.create(
+      pickAllowedFields(req.body, ["book", "studyPeriod", "summary", "featured", "image", "audio", "video"])
+    );
 
     res.status(201).json({
       success: true,
@@ -101,10 +104,11 @@ export const updateCompletedMajlis = async (req, res) => {
   try {
     const { id } = req.params;
 
+    const updates = pickAllowedFields(req.body, ["book", "studyPeriod", "summary", "featured", "image", "audio", "video"]);
     const updatedCompletedMajlis =
       await CompletedMajlis.findByIdAndUpdate(
         id,
-        req.body,
+        updates,
         {
           new: true,
           runValidators: true,

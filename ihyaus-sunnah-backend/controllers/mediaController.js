@@ -3,6 +3,20 @@ import { Playlist } from "../models/Playlist.js";
 import { saveTelegramMessageAsMedia } from "../services/telegramMediaService.js";
 import { isAdminUser } from "../middleware/authMiddleware.js";
 import { Readable } from "node:stream";
+import { recordActivity } from "../utils/auditActivity.js";
+import { pickAllowedFields } from "../utils/pickAllowedFields.js";
+
+const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
+
+const fetchWithTimeout = async (url, options = {}, timeoutMs = 20000) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+};
 
 const canAccessMedia = (media, req) => {
   if (!media) return false;
@@ -14,7 +28,7 @@ const denyPrivateMedia = (res) =>
   res.status(404).json({ success: false, message: "Media not found" });
 
 const proxyTelegramFile = async (req, res, fileId, contentType) => {
-  const metadataResponse = await fetch(
+  const metadataResponse = await fetchWithTimeout(
     `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`
   );
   const metadata = await metadataResponse.json();
@@ -26,13 +40,18 @@ const proxyTelegramFile = async (req, res, fileId, contentType) => {
   const headers = {};
   if (req.headers.range) headers.Range = req.headers.range;
 
-  const fileResponse = await fetch(
+  const fileResponse = await fetchWithTimeout(
     `https://api.telegram.org/file/bot${process.env.TELEGRAM_BOT_TOKEN}/${metadata.result.file_path}`,
     { headers }
   );
 
   if (!fileResponse.ok && fileResponse.status !== 206) {
     return res.status(502).json({ success: false, message: "Unable to download Telegram file" });
+  }
+
+  const contentLength = Number(fileResponse.headers.get("content-length") || 0);
+  if (contentLength > MAX_MEDIA_BYTES) {
+    return res.status(413).json({ success: false, message: "Media exceeds the maximum allowed size" });
   }
 
   res.status(fileResponse.status);
@@ -43,14 +62,17 @@ const proxyTelegramFile = async (req, res, fileId, contentType) => {
   if (contentType && !res.getHeader("content-type")) res.setHeader("Content-Type", contentType);
   res.setHeader("Cache-Control", "private, max-age=300");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  Readable.fromWeb(fileResponse.body).pipe(res);
+  const stream = Readable.fromWeb(fileResponse.body);
+  req.on("close", () => stream.destroy());
+  stream.pipe(res);
 };
 
 const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const createMedia = async (req, res) => {
   try {
-    const media = await Media.create(req.body);
+    const data = pickAllowedFields(req.body, ["title", "description", "mediaCategory", "type", "staffId", "playlistId", "visibility", "url", "thumbnail", "tags"]);
+    const media = await Media.create(data);
     res.status(201).json({ success: true, message: "Media created successfully", data: media });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -194,7 +216,8 @@ export const getTelegramThumbnailUrl = async (req, res) => {
 export const updateMedia = async (req, res) => {
   try {
     const { id } = req.params;
-    const updated = await Media.findByIdAndUpdate(id, req.body, { new: true });
+    const updates = pickAllowedFields(req.body, ["title", "description", "mediaCategory", "type", "staffId", "playlistId", "visibility", "url", "thumbnail", "tags"]);
+    const updated = await Media.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
     if (!updated) return res.status(404).json({ success: false, message: "Media not found" });
     res.json({ success: true, message: "Media updated successfully", data: updated });
   } catch (error) {
@@ -207,6 +230,7 @@ export const deleteMedia = async (req, res) => {
     const { id } = req.params;
     const deleted = await Media.findByIdAndDelete(id);
     if (!deleted) return res.status(404).json({ success: false, message: "Media not found" });
+    await recordActivity({ type: "media", action: "deleted", details: "Media record deleted", reference: String(id), user: req.user.userId });
     res.json({ success: true, message: "Media deleted successfully" });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -236,6 +260,8 @@ export const ingestTelegramMedia = async (req, res) => {
       return res.json({ success: true, message: result.message });
     }
 
+    await recordActivity({ type: "media", action: "telegram_ingested", details: "Telegram media record ingested", reference: String(result.media._id), user: null });
+
     res.status(201).json({
       success: true,
       message: "Telegram media saved successfully",
@@ -249,7 +275,7 @@ export const ingestTelegramMedia = async (req, res) => {
 // Playlist Controllers
 export const createPlaylist = async (req, res) => {
   try {
-    const playlist = await Playlist.create(req.body);
+    const playlist = await Playlist.create(pickAllowedFields(req.body, ["playlistName", "mediaType", "trusteeId"]));
     res.status(201).json({ success: true, message: "Playlist created successfully", data: playlist });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -258,7 +284,8 @@ export const createPlaylist = async (req, res) => {
 
 export const updatePlaylist = async (req, res) => {
   try {
-    const playlist = await Playlist.findByIdAndUpdate(req.params.id, req.body, {
+    const updates = pickAllowedFields(req.body, ["playlistName", "mediaType", "trusteeId"]);
+    const playlist = await Playlist.findByIdAndUpdate(req.params.id, updates, {
       new: true,
       runValidators: true,
     });

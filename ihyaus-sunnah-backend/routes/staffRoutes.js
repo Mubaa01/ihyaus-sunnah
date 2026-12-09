@@ -8,15 +8,15 @@ import {
   deleteStaff,
   deleteAllStaff
 } from "../controllers/staffController.js";
-import { authenticate, authorize } from "../middleware/authMiddleware.js";
+import { authenticate, authorize, optionalAuthenticate } from "../middleware/authMiddleware.js";
 import { authorizeCrud } from "../middleware/crudAuthorization.js";
 
 const router = express.Router();
 
 // GET routes are public (READ - no authentication needed)
-router.get("/", getAllStaff);
-router.get("/filter", getFilteredStaff);
-router.get("/:id", getStaffById);
+router.get("/", optionalAuthenticate, getAllStaff);
+router.get("/filter", optionalAuthenticate, getFilteredStaff);
+router.get("/:id", optionalAuthenticate, getStaffById);
 
 // All other routes require authentication
 router.use(authenticate);

@@ -9,18 +9,19 @@ import {
   updateResearch,
   deleteResearch
 } from "../controllers/researchController.js";
-import { authenticate } from "../middleware/authMiddleware.js";
+import { authenticate, optionalAuthenticate } from "../middleware/authMiddleware.js";
 import { authorizeCrud } from "../middleware/crudAuthorization.js";
+import { webhookRateLimiter } from "../middleware/rateLimiters.js";
 
 const router = express.Router();
 
 // GET is public
-router.get("/", getAllResearch);
+router.get("/", optionalAuthenticate, getAllResearch);
 router.get("/telegram/webhook", (req, res) => res.status(405).json({ success: false, message: "Use POST for Telegram webhooks" }));
-router.post("/telegram/webhook", ingestTelegramResearch);
-router.get("/:id/pdf", getTelegramResearchPdf);
-router.get("/:id/telegram-url", getTelegramResearchUrl);
-router.get("/:id", getResearchById);
+router.post("/telegram/webhook", webhookRateLimiter, ingestTelegramResearch);
+router.get("/:id/pdf", optionalAuthenticate, getTelegramResearchPdf);
+router.get("/:id/telegram-url", optionalAuthenticate, getTelegramResearchUrl);
+router.get("/:id", optionalAuthenticate, getResearchById);
 
 // POST, PATCH, DELETE require auth
 router.post("/", authenticate, authorizeCrud, createResearch);

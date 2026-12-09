@@ -1,5 +1,6 @@
 import User from "../models/user.js";
 import bcrypt from "bcrypt";
+import { recordActivity } from "../utils/auditActivity.js";
 
 const getPublicUserFields = "-password -resetPasswordToken -resetPasswordExpiresAt";
 
@@ -137,6 +138,10 @@ export const updateUserRole = async (req, res) => {
     const { id } = req.params;
     const { role } = req.body;
 
+    if (String(id) === String(req.user.userId)) {
+      return res.status(400).json({ success: false, message: "You cannot change your own role" });
+    }
+
   
     const validRoles = ["director", "admin", "staff"];
     if (!validRoles.includes(role)) {
@@ -148,6 +153,9 @@ export const updateUserRole = async (req, res) => {
 
   
     const currentUser = await User.findById(id);
+    if (!currentUser) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
     if (currentUser.role === "director" && role !== "director") {
       const directorCount = await User.countDocuments({ role: "director" });
       if (directorCount === 1) {
@@ -172,6 +180,8 @@ export const updateUserRole = async (req, res) => {
       });
     }
 
+    await recordActivity({ type: "user", action: "role_changed", details: `Role changed to ${role}`, reference: String(user._id), user: req.user.userId });
+
     return res.json({
       success: true,
       message: "User role updated successfully",
@@ -190,6 +200,10 @@ export const toggleUserActive = async (req, res) => {
   try {
     const { id } = req.params;
 
+    if (String(id) === String(req.user.userId)) {
+      return res.status(400).json({ success: false, message: "You cannot deactivate your own account" });
+    }
+
     const user = await User.findById(id);
 
     if (!user) {
@@ -201,6 +215,7 @@ export const toggleUserActive = async (req, res) => {
 
     user.isActive = !user.isActive;
     await user.save();
+    await recordActivity({ type: "user", action: user.isActive ? "activated" : "deactivated", details: "Account active state changed", reference: String(user._id), user: req.user.userId });
 
     return res.json({
       success: true,
@@ -219,6 +234,10 @@ export const toggleUserActive = async (req, res) => {
 export const deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
+
+    if (String(id) === String(req.user.userId)) {
+      return res.status(400).json({ success: false, message: "You cannot delete your own account" });
+    }
 
     const user = await User.findById(id);
 
@@ -241,6 +260,7 @@ export const deleteUser = async (req, res) => {
     }
 
     await User.findByIdAndDelete(id);
+    await recordActivity({ type: "user", action: "deleted", details: "User account deleted", reference: String(id), user: req.user.userId });
 
     return res.json({
       success: true,

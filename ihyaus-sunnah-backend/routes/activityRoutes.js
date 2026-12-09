@@ -9,6 +9,6 @@ router.use(authorize(["director", "admin"]));
 
 router.get("/", getActivities);
 router.post("/", addActivity);
-router.delete("/", clearActivities);
+router.delete("/", authorize(["director"]), clearActivities);
 
 export default router;

@@ -19,4 +19,9 @@ export const clearAuthCookie = (res) => {
     sameSite: isProduction() ? "none" : "lax",
     path: "/",
   });
+  res.clearCookie("csrfToken", {
+    secure: isProduction(),
+    sameSite: isProduction() ? "none" : "lax",
+    path: "/",
+  });
 };

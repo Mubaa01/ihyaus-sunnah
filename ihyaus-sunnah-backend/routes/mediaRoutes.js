@@ -15,6 +15,7 @@ import {
 } from "../controllers/mediaController.js";
 import { authenticate, optionalAuthenticate } from "../middleware/authMiddleware.js";
 import { authorizeCrud } from "../middleware/crudAuthorization.js";
+import { webhookRateLimiter } from "../middleware/rateLimiters.js";
 
 const router = express.Router();
 
@@ -25,7 +26,7 @@ router.get("/:id/telegram-url", optionalAuthenticate, getTelegramMediaUrl);
 router.get("/:id/telegram-file", optionalAuthenticate, getTelegramMediaFile);
 router.get("/:id/telegram-thumbnail", optionalAuthenticate, getTelegramThumbnail);
 router.get("/:id/telegram-thumbnail-url", optionalAuthenticate, getTelegramThumbnailUrl);
-router.post("/telegram/webhook", ingestTelegramMedia);
+router.post("/telegram/webhook", webhookRateLimiter, ingestTelegramMedia);
 
 // Media routes - POST, PATCH, DELETE require auth
 router.post("/", authenticate, authorizeCrud, createMedia);

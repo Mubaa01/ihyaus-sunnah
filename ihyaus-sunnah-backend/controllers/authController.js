@@ -5,6 +5,7 @@ import sgMail from "@sendgrid/mail";
 import { loginSchema, changePasswordSchema, forgotPasswordSchema, resetPasswordSchema } from "../validators/authValidator.js";
 import { generateToken, generateResetToken, BCRYPT_SALT_ROUNDS } from "../utils/tokenUtils.js";
 import { clearAuthCookie, getAuthCookieOptions } from "../utils/authCookie.js";
+import { setCsrfCookie } from "../middleware/csrfMiddleware.js";
 
 export const login = async (req, res) => {
   try {
@@ -23,6 +24,7 @@ export const login = async (req, res) => {
     user.lastLoginAt = new Date();
     await user.save();
     res.cookie("token", token, getAuthCookieOptions());
+    setCsrfCookie(res);
     return res.json({
       success: true,
       message: "Login successful",
