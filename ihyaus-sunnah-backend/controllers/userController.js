@@ -1,8 +1,26 @@
 import User from "../models/user.js";
 import bcrypt from "bcrypt";
 import { recordActivity } from "../utils/auditActivity.js";
+import { createUserSchema } from "../validators/authValidator.js";
+import { BCRYPT_SALT_ROUNDS } from "../utils/tokenUtils.js";
 
 const getPublicUserFields = "-password -resetPasswordToken -resetPasswordExpiresAt";
+
+export const createUser = async (req, res) => {
+  try {
+    const result = createUserSchema.safeParse(req.body);
+    if (!result.success) return res.status(400).json({ success: false, message: "Invalid input", errors: result.error.issues });
+    const { name, email, role, temporaryPassword } = result.data;
+    const normalizedEmail = email.toLowerCase();
+    if (await User.exists({ email: normalizedEmail })) return res.status(409).json({ success: false, message: "An account with this email already exists" });
+    const user = await User.create({ name, email: normalizedEmail, role, password: await bcrypt.hash(temporaryPassword, BCRYPT_SALT_ROUNDS), mustChangePassword: true, isActive: true });
+    await recordActivity({ type: "user", action: "created", details: "User account created", reference: String(user._id), user: req.user.userId });
+    return res.status(201).json({ success: true, message: "User account created. The user must change the temporary password at first sign-in.", data: await User.findById(user._id).select(getPublicUserFields) });
+  } catch (error) {
+    console.error("Create user error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to create user account" });
+  }
+};
 
 export const getCurrentUser = async (req, res) => {
   try {

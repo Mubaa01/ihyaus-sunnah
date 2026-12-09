@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 export const loginSchema = z.object({
+  email: z.string().trim().email("Invalid email format"),
   password: z.string().min(1, "Password is required"),
 });
 
-const strongPassword = z
+export const strongPassword = z
   .string()
   .min(12, "Password must be at least 12 characters")
   .regex(/[a-z]/, "Password must include a lowercase letter")
@@ -17,10 +18,14 @@ export const changePasswordSchema = z.object({
   newPassword: strongPassword,
 });
 
-export const forgotPasswordSchema = z.object({
-  email: z.string().email("Invalid email format"),
+export const createUserSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters"),
+  email: z.string().trim().email("Invalid email format"),
+  role: z.enum(["director", "admin", "staff"]),
+  temporaryPassword: strongPassword,
 });
 
+export const forgotPasswordSchema = z.object({ email: z.string().email("Invalid email format") });
 export const resetPasswordSchema = z.object({
   email: z.string().email("Invalid email"),
   code: z.string().min(3, "Reset code is required"),

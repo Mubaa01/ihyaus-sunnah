@@ -11,16 +11,9 @@ export const login = async (req, res) => {
   try {
     const result = loginSchema.safeParse(req.body);
     if (!result.success) return res.status(400).json({ success: false, message: "Invalid input", errors: result.error.issues });
-    const candidates = await User.find({ role: { $in: ["admin", "director"] }, isActive: true }).select("+password name email role");
-    let user = null;
-    for (const candidate of candidates) {
-      if (await bcrypt.compare(result.data.password, candidate.password)) {
-        user = candidate;
-        break;
-      }
-    }
-    if (!user) return res.status(400).json({ success: false, message: "Invalid password" });
-    const token = generateToken(user._id, user.role);
+    const user = await User.findOne({ email: result.data.email.toLowerCase(), role: { $in: ["admin", "director"] }, isActive: true }).select("+password name email role mustChangePassword sessionVersion");
+    if (!user || !(await bcrypt.compare(result.data.password, user.password))) return res.status(401).json({ success: false, message: "Invalid email or password" });
+    const token = generateToken(user._id, user.role, user.sessionVersion || 0);
     user.lastLoginAt = new Date();
     await user.save();
     res.cookie("token", token, getAuthCookieOptions());
@@ -28,7 +21,7 @@ export const login = async (req, res) => {
     return res.json({
       success: true,
       message: "Login successful",
-      user: { id: user._id, name: user.name, email: user.email, role: user.role },
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, mustChangePassword: Boolean(user.mustChangePassword) },
     });
   } catch (error) {
     console.error("Login failed:", error);
@@ -37,12 +30,12 @@ export const login = async (req, res) => {
 };
 
 export const getSession = async (req, res) => {
-  const user = await User.findById(req.user.userId).select("name email role isActive");
+  const user = await User.findById(req.user.userId).select("name email role isActive mustChangePassword");
   if (!user) return res.status(401).json({ success: false, message: "Session account was not found" });
 
   return res.json({
     success: true,
-    user: { id: user._id, name: user.name, email: user.email, role: user.role },
+    user: { id: user._id, name: user.name, email: user.email, role: user.role, mustChangePassword: Boolean(user.mustChangePassword) },
   });
 };
 
@@ -59,8 +52,14 @@ export const changePassword = async (req, res) => {
     if (!user) return res.status(404).json({ success: false, message: "User not found" });
     if (!(await bcrypt.compare(result.data.oldPassword, user.password))) return res.status(400).json({ success: false, message: "Old password is incorrect" });
     user.password = await bcrypt.hash(result.data.newPassword, BCRYPT_SALT_ROUNDS);
+    user.mustChangePassword = false;
+    user.passwordChangedAt = new Date();
+    user.sessionVersion = (user.sessionVersion || 0) + 1;
     await user.save();
-    return res.json({ success: true, message: "Password changed successfully" });
+    const token = generateToken(user._id, user.role, user.sessionVersion);
+    res.cookie("token", token, getAuthCookieOptions());
+    setCsrfCookie(res);
+    return res.json({ success: true, message: "Password changed successfully", user: { id: user._id, name: user.name, email: user.email, role: user.role, mustChangePassword: false } });
   } catch (error) {
     return res.status(500).json({ success: false, message: "Unable to change password" });
   }
@@ -95,6 +94,9 @@ export const resetPassword = async (req, res) => {
     const user = await User.findOne({ email: result.data.email, resetPasswordToken: hashedToken, resetPasswordExpiresAt: { $gt: new Date() } });
     if (!user) return res.status(400).json({ success: false, message: "Invalid or expired reset code" });
     user.password = await bcrypt.hash(result.data.newPassword, BCRYPT_SALT_ROUNDS);
+    user.mustChangePassword = false;
+    user.passwordChangedAt = new Date();
+    user.sessionVersion = (user.sessionVersion || 0) + 1;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpiresAt = undefined;
     await user.save();

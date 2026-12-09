@@ -146,6 +146,7 @@ const WarningIcon = ({ className }) => (
 );
 
 const LoginPage = () => {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [capsLockOn, setCapsLockOn] = useState(false);
@@ -157,24 +158,24 @@ const LoginPage = () => {
     e.preventDefault();
     setError(null);
 
-    if (!password) {
+    if (!email || !password) {
       setError({
         tone: "danger",
-        title: "Password required",
-        message: "Please enter your password to continue.",
+        title: "Email and password required",
+        message: "Please enter your email address and password to continue.",
       });
       return;
     }
 
     setSubmitting(true);
     try {
-      const data = await authAPI.login(password);
+      const data = await authAPI.login(email, password);
       // Auth cookie is set by the API (httpOnly). Clear any legacy localStorage tokens.
       window.localStorage.removeItem("token");
       window.localStorage.removeItem("adminUser");
 
       if (data?.success && data?.user) {
-        navigate("/admin");
+        navigate(data.user.mustChangePassword ? "/admin/change-password" : "/admin");
       } else {
         setError({
           tone: "danger",
@@ -255,6 +256,10 @@ const LoginPage = () => {
           )}
 
           <div className="space-y-4">
+            <div>
+              <label htmlFor="email" className="block text-sm font-semibold text-neutral-700">Email address</label>
+              <input id="email" name="email" type="email" autoComplete="username" className="login-field mt-2" placeholder="name@example.com" value={email} onChange={(e) => { setEmail(e.target.value); if (error) setError(null); }} aria-invalid={Boolean(error)} />
+            </div>
             <label
               htmlFor="password"
               className="block text-sm font-semibold text-neutral-700"

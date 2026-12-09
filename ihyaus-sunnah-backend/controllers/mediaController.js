@@ -4,6 +4,7 @@ import { saveTelegramMessageAsMedia } from "../services/telegramMediaService.js"
 import { isAdminUser } from "../middleware/authMiddleware.js";
 import { Readable } from "node:stream";
 import { recordActivity } from "../utils/auditActivity.js";
+import { TelegramUpdate } from "../models/TelegramUpdate.js";
 import { pickAllowedFields } from "../utils/pickAllowedFields.js";
 
 const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
@@ -248,6 +249,12 @@ export const ingestTelegramMedia = async (req, res) => {
 
     if (receivedSecret !== expectedSecret) {
       return res.status(401).json({ success: false, message: "Invalid Telegram webhook secret" });
+    }
+
+    if (Number.isInteger(req.body.update_id)) {
+      const alreadyProcessed = await TelegramUpdate.exists({ updateId: req.body.update_id });
+      if (alreadyProcessed) return res.json({ success: true, message: "Telegram update already processed" });
+      await TelegramUpdate.create({ updateId: req.body.update_id, source: "media" });
     }
 
     const message = req.body.channel_post || req.body.message;

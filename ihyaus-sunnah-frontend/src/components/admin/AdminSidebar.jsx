@@ -23,7 +23,7 @@ import useNotificationsAPI from "../../hooks/useNotificationsAPI";
 import useProgramsAPI from "../../hooks/useProgramsAPI";
 import useStaffAPI from "../../hooks/useStaffAPI";
 import useStudentResearchAPI from "../../hooks/useStudentResearchAPI";
-import { currentUserAPI } from "../../services/api";
+import { authAPI, currentUserAPI } from "../../services/api";
 
 const handleLogout = async (navigate) => {
   try {
@@ -94,6 +94,9 @@ const AdminSidebar = ({
         icon: <FaMosque />,
         badge: stats.totalMajlis || 0,
       },
+      ...(adminUser?.role === "director"
+        ? [{ name: "User Management", path: "/admin/users", icon: <FaShieldAlt /> }]
+        : []),
     ],
     [
       activities.length,

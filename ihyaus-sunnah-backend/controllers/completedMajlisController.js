@@ -38,6 +38,7 @@ export const getAllCompletedMajlis = async (req, res) => {
     } = req.query;
 
     const filter = {};
+    if (!req.user) filter.published = true;
 
     // =========================
     // FILTERS
@@ -75,7 +76,7 @@ export const getSingleCompletedMajlis = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const completedMajlis = await CompletedMajlis.findById(id);
+    const completedMajlis = await CompletedMajlis.findOne({ _id: id, ...(req.user ? {} : { published: true }) });
 
     if (!completedMajlis) {
       return res.status(404).json({

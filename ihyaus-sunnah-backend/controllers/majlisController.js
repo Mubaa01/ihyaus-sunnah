@@ -38,6 +38,7 @@ export const getAllMajlis = async (req, res) => {
     } = req.query;
 
     const filter = {};
+    if (!req.user) filter.published = true;
 
     // =========================
     // FILTERS
@@ -87,7 +88,7 @@ export const getSingleMajlis = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const majlis = await Majlis.findById(id);
+    const majlis = await Majlis.findOne({ _id: id, ...(req.user ? {} : { published: true }) });
 
     if (!majlis) {
       return res.status(404).json({

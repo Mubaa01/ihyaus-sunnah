@@ -8,7 +8,7 @@ import {
   deleteCompletedMajlis,
 } from "../controllers/completedMajlisController.js";
 
-import { authenticate } from "../middleware/authMiddleware.js";
+import { authenticate, optionalAuthenticate } from "../middleware/authMiddleware.js";
 import { authorizeCrud } from "../middleware/crudAuthorization.js";
 
 const router = express.Router();
@@ -17,8 +17,8 @@ const router = express.Router();
 // =========================
 // PUBLIC ROUTES
 // =========================
-router.get("/", getAllCompletedMajlis);
-router.get("/:id", getSingleCompletedMajlis);
+router.get("/", optionalAuthenticate, getAllCompletedMajlis);
+router.get("/:id", optionalAuthenticate, getSingleCompletedMajlis);
 
 
 // =========================

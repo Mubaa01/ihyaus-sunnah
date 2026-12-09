@@ -5,43 +5,32 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       trim: true,
-      default: "Admin User"
+      required: true,
+      default: "Admin User",
     },
-
     email: {
       type: String,
+      required: true,
       lowercase: true,
-      trim: true
+      trim: true,
+      unique: true,
+      index: true,
     },
-
     password: {
       type: String,
       required: true,
       minlength: 12,
-      select: false // hide password by default
+      select: false,
     },
-
-    avatar: {
-      type: String,
-      trim: true,
-      default: ""
-    },
-
-    role: {
-      type: String,
-      enum: ["director", "admin", "staff"],
-      default: "admin"
-    },
-
-    isActive: {
-      type: Boolean,
-      default: true
-    },
-
+    avatar: { type: String, trim: true, default: "" },
+    role: { type: String, enum: ["director", "admin", "staff"], default: "admin" },
+    isActive: { type: Boolean, default: true },
+    mustChangePassword: { type: Boolean, default: true },
+    sessionVersion: { type: Number, default: 0 },
     resetPasswordToken: String,
     resetPasswordExpiresAt: Date,
-
-    lastLoginAt: Date
+    lastLoginAt: Date,
+    passwordChangedAt: Date,
   },
   { timestamps: true }
 );

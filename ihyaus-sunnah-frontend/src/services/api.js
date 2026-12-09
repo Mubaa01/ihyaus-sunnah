@@ -415,10 +415,10 @@ export const activitiesAPI = {
 // ==================== AUTH API ====================
 
 export const authAPI = {
-  login: (password) =>
+  login: (email, password) =>
     apiCall("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ email, password }),
     }),
 
   logout: () =>
@@ -434,9 +434,46 @@ export const authAPI = {
 export const currentUserAPI = {
   getProfile: () => apiCall("/users/me/profile"),
 
+  changePassword: (data) =>
+    apiCall("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
   updateProfile: (data) =>
     apiCall("/users/me/profile", {
       method: "PATCH",
       body: JSON.stringify(data),
+    }),
+};
+
+// ==================== USER MANAGEMENT API ====================
+
+export const usersAPI = {
+  getAll: (filters = {}) => {
+    const params = new URLSearchParams(filters).toString();
+    return apiCall(`/users${params ? `?${params}` : ""}`);
+  },
+
+  create: (data) =>
+    apiCall("/users", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updateRole: (id, role) =>
+    apiCall(`/users/${id}/role`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    }),
+
+  toggleActive: (id) =>
+    apiCall(`/users/${id}/active`, {
+      method: "PATCH",
+    }),
+
+  remove: (id) =>
+    apiCall(`/users/${id}`, {
+      method: "DELETE",
     }),
 };

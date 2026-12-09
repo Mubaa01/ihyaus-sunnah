@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { authAPI } from "../../services/api";
 
 const clearLegacyAuthStorage = () => {
@@ -9,6 +9,8 @@ const clearLegacyAuthStorage = () => {
 
 const PrivateRoute = () => {
   const [status, setStatus] = useState("checking");
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     authAPI
@@ -19,6 +21,7 @@ const PrivateRoute = () => {
             ? "authorized"
             : "unauthorized"
         );
+        setMustChangePassword(Boolean(user?.mustChangePassword));
       })
       .catch(() => {
         clearLegacyAuthStorage();
@@ -34,7 +37,9 @@ const PrivateRoute = () => {
     );
   }
 
-  return status === "authorized" ? <Outlet /> : <Navigate to="/login" replace />;
+  if (status !== "authorized") return <Navigate to="/login" replace />;
+  if (mustChangePassword && location.pathname !== "/admin/change-password") return <Navigate to="/admin/change-password" replace />;
+  return <Outlet />;
 };
 
 export default PrivateRoute;

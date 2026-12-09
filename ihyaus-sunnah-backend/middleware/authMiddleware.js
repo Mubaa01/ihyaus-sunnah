@@ -1,20 +1,22 @@
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 
-const getTokenFromRequest = (req) =>
-  req.cookies?.token || req.headers.authorization?.split(" ")[1];
+const getTokenFromRequest = (req) => req.cookies?.token || req.headers.authorization?.split(" ")[1];
 
 const loadActiveUser = async (token) => {
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  const user = await User.findById(decoded.userId).select("role isActive");
+  const user = await User.findById(decoded.userId).select("name email role isActive mustChangePassword sessionVersion");
 
-  if (!user || !user.isActive) {
+  if (!user || !user.isActive || Number(decoded.sessionVersion || 0) !== Number(user.sessionVersion || 0)) {
     return null;
   }
 
   return {
     userId: user._id.toString(),
+    name: user.name,
+    email: user.email,
     role: user.role,
+    mustChangePassword: Boolean(user.mustChangePassword),
   };
 };
 
@@ -40,7 +42,7 @@ export const authenticate = async (req, res, next) => {
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Unauthorized - Account is unavailable or inactive",
+        message: "Unauthorized - Account is unavailable or session expired",
       });
     }
 
@@ -95,11 +97,7 @@ export const authorize = (allowedRoles) => {
 
       next();
     } catch (error) {
-      return res.status(500).json({
-        success: false,
-        message: "Authorization error",
-        error: error.message
-      });
+      return res.status(500).json({ success: false, message: "Authorization error" });
     }
   };
 };

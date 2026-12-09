@@ -1,6 +1,7 @@
 import express from "express";
 import {
   getCurrentUser,
+  createUser,
   getAllUsers,
   getUserById,
   updateCurrentUser,
@@ -18,6 +19,9 @@ router.use(authorize(["director", "admin"]));
 
 // Get all users
 router.get("/", getAllUsers);
+
+// New accounts are created manually by directors only; there is no public sign-up.
+router.post("/", authorize(["director"]), createUser);
 
 // Current authenticated profile
 router.get("/me/profile", getCurrentUser);

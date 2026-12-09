@@ -17,6 +17,8 @@ import NotFoundPage from './pages/public/NotFoundPage'
 
 // Admin Pages
 import LoginPage from './pages/admin/LoginPage'
+import ChangePasswordPage from './pages/admin/ChangePasswordPage'
+import UserManagementPage from './pages/admin/UserManagement/UserManagementPage'
 import StaffListPage from './pages/admin/StaffManagement/StaffListPage'
 import StaffFormPage from './pages/admin/StaffManagement/StaffFormPage'
 import ProgramListPage from './pages/admin/ProgramManagement/ProgramListPage'
@@ -86,6 +88,7 @@ function AppRoutes() {
 
       {/* Admin Routes */}
       <Route element={<PrivateRoute />}>
+        <Route path="/admin/change-password" element={<ChangePasswordPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardHome />} />
           <Route path="staff" element={<StaffListPage />} />
@@ -105,6 +108,7 @@ function AppRoutes() {
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="profile" element={<AdminProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="users" element={<UserManagementPage />} />
           <Route path="majlis" element={<MajlisManagementPage />} />
           <Route path="media/playlists" element={<PlaylistListPage />} />
           <Route path="media/playlists/create" element={<PlaylistFormPage />} />

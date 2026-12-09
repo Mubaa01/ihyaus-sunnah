@@ -6,14 +6,14 @@ import {
   updateProgram,
   deleteProgram
 } from "../controllers/programController.js";
-import { authenticate } from "../middleware/authMiddleware.js";
+import { authenticate, optionalAuthenticate } from "../middleware/authMiddleware.js";
 import { authorizeCrud } from "../middleware/crudAuthorization.js";
 
 const router = express.Router();
 
 // Public routes (GET endpoints)
-router.get("/", getAllPrograms);
-router.get("/:slug", getProgramBySlug);
+router.get("/", optionalAuthenticate, getAllPrograms);
+router.get("/:slug", optionalAuthenticate, getProgramBySlug);
 
 // Protected routes (POST, PATCH, DELETE)
 router.post("/", authenticate, authorizeCrud, createProgram);

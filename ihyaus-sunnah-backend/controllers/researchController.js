@@ -4,6 +4,7 @@ import { saveTelegramMessageAsResearch } from "../services/telegramResearchServi
 import { isAdminUser } from "../middleware/authMiddleware.js";
 import { pickAllowedFields } from "../utils/pickAllowedFields.js";
 import { recordActivity } from "../utils/auditActivity.js";
+import { TelegramUpdate } from "../models/TelegramUpdate.js";
 
 const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const MAX_PDF_BYTES = 25 * 1024 * 1024;
@@ -254,6 +255,12 @@ export const ingestTelegramResearch = async (req, res) => {
 
     if (receivedSecret !== expectedSecret) {
       return res.status(401).json({ success: false, message: "Invalid Telegram webhook secret" });
+    }
+
+    if (Number.isInteger(req.body.update_id)) {
+      const alreadyProcessed = await TelegramUpdate.exists({ updateId: req.body.update_id });
+      if (alreadyProcessed) return res.json({ success: true, message: "Telegram update already processed" });
+      await TelegramUpdate.create({ updateId: req.body.update_id, source: "research" });
     }
 
     const message = req.body.channel_post || req.body.message;

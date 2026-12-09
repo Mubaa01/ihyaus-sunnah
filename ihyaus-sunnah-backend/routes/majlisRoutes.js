@@ -8,7 +8,7 @@ import {
   deleteMajlis,
 } from "../controllers/majlisController.js";
 
-import { authenticate } from "../middleware/authMiddleware.js";
+import { authenticate, optionalAuthenticate } from "../middleware/authMiddleware.js";
 import { authorizeCrud } from "../middleware/crudAuthorization.js";
 
 const router = express.Router();
@@ -17,8 +17,8 @@ const router = express.Router();
 // =========================
 // PUBLIC ROUTES
 // =========================
-router.get("/", getAllMajlis);
-router.get("/:id", getSingleMajlis);
+router.get("/", optionalAuthenticate, getAllMajlis);
+router.get("/:id", optionalAuthenticate, getSingleMajlis);
 
 
 // =========================

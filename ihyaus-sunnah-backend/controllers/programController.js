@@ -18,8 +18,9 @@ export const getAllPrograms = async (req, res) => {
   try {
     const { category, status, isFeatured } = req.query;
     const filter = {};
+    if (!req.user) filter.status = "published";
     if (category) filter.category = category;
-    if (status) filter.status = status;
+    if (status && req.user) filter.status = status;
     if (isFeatured) filter.isFeatured = isFeatured === "true";
 
     const programs = await Program.find(filter).sort({ createdAt: -1 });
@@ -32,7 +33,7 @@ export const getAllPrograms = async (req, res) => {
 export const getProgramBySlug = async (req, res) => {
   try {
     const { slug } = req.params;
-    const program = await Program.findOne({ slug }).populate("staffHighlights.staffId");
+    const program = await Program.findOne({ slug, ...(req.user ? {} : { status: "published" }) }).populate("staffHighlights.staffId", "name image position role");
     if (!program) return res.status(404).json({ success: false, message: "Program not found" });
     res.json({ success: true, data: program });
   } catch (error) {
