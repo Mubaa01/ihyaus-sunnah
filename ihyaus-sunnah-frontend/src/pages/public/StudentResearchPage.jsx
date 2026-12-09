@@ -323,7 +323,7 @@ const StudentResearchPage = () => {
   )
 
   const availablePdfCount = useMemo(
-    () => filteredResearch.filter((item) => item.pdfUrl || item.pdfKey).length,
+    () => filteredResearch.filter((item) => item.pdfUrl || item.pdfKey || item.telegramFileId).length,
     [filteredResearch]
   )
 

@@ -6,16 +6,21 @@ import { loginSchema, changePasswordSchema, forgotPasswordSchema, resetPasswordS
 import { generateToken, generateResetToken, BCRYPT_SALT_ROUNDS } from "../utils/tokenUtils.js";
 import { clearAuthCookie, getAuthCookieOptions } from "../utils/authCookie.js";
 import { setCsrfCookie } from "../middleware/csrfMiddleware.js";
+import { recordActivity } from "../utils/auditActivity.js";
 
 export const login = async (req, res) => {
   try {
     const result = loginSchema.safeParse(req.body);
     if (!result.success) return res.status(400).json({ success: false, message: "Invalid input", errors: result.error.issues });
     const user = await User.findOne({ email: result.data.email.toLowerCase(), role: { $in: ["admin", "director"] }, isActive: true }).select("+password name email role mustChangePassword sessionVersion");
-    if (!user || !(await bcrypt.compare(result.data.password, user.password))) return res.status(401).json({ success: false, message: "Invalid email or password" });
+    if (!user || !(await bcrypt.compare(result.data.password, user.password))) {
+      await recordActivity({ type: "auth", action: "login_failed", details: "Administrator login failed", reference: result.data.email.toLowerCase(), user: null });
+      return res.status(401).json({ success: false, message: "Invalid email or password" });
+    }
     const token = generateToken(user._id, user.role, user.sessionVersion || 0);
     user.lastLoginAt = new Date();
     await user.save();
+    await recordActivity({ type: "auth", action: "login_succeeded", details: "Administrator login succeeded", reference: String(user._id), user: user._id });
     res.cookie("token", token, getAuthCookieOptions());
     setCsrfCookie(res);
     return res.json({
@@ -41,6 +46,7 @@ export const getSession = async (req, res) => {
 
 export const logout = async (req, res) => {
   clearAuthCookie(res);
+  await recordActivity({ type: "auth", action: "logout", details: "Administrator session ended", reference: req.user?.userId, user: req.user?.userId });
   return res.json({ success: true, message: "Logged out successfully" });
 };
 
@@ -56,6 +62,7 @@ export const changePassword = async (req, res) => {
     user.passwordChangedAt = new Date();
     user.sessionVersion = (user.sessionVersion || 0) + 1;
     await user.save();
+    await recordActivity({ type: "auth", action: "password_changed", details: "Password changed and prior sessions invalidated", reference: String(user._id), user: user._id });
     const token = generateToken(user._id, user.role, user.sessionVersion);
     res.cookie("token", token, getAuthCookieOptions());
     setCsrfCookie(res);
@@ -100,6 +107,7 @@ export const resetPassword = async (req, res) => {
     user.resetPasswordToken = undefined;
     user.resetPasswordExpiresAt = undefined;
     await user.save();
+    await recordActivity({ type: "auth", action: "password_reset", details: "Password reset and prior sessions invalidated", reference: String(user._id), user: user._id });
     return res.json({ success: true, message: "Password reset successfully" });
   } catch (error) {
     return res.status(500).json({ success: false, message: "Unable to reset password" });

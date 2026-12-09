@@ -96,7 +96,7 @@ app.use((err, req, res, _next) => {
   const status = err.status || err.statusCode || 500;
   return res.status(status).json({
     success: false,
-    message: status >= 500 ? "Internal server error" : (err.message || "Request failed"),
+    message: status >= 500 ? "Internal server error" : "Request could not be completed",
   });
 });
 

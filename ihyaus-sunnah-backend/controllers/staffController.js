@@ -30,7 +30,7 @@ export const createStaff = async (req, res) => {
   } catch (error) {
     res.status(400).json({
       success: false,
-      message: error.errors || error.message
+      message: "Request could not be completed"
     });
   }
 };
@@ -57,7 +57,7 @@ export const getAllStaff = async (req, res) => {
       pagination: { page, limit, total, pages: Math.ceil(total / limit) }
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Request could not be completed" });
   }
 };
 
@@ -97,7 +97,7 @@ export const getFilteredStaff = async (req, res) => {
       pagination: { page, limit, total, pages: Math.ceil(total / limit) }
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Request could not be completed" });
   }
 };
 
@@ -120,7 +120,7 @@ export const getStaffById = async (req, res) => {
     res.json({ success: true, data: staff });
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Request could not be completed" });
   }
 };
 
@@ -150,7 +150,7 @@ export const updateStaff = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: "Request could not be completed" });
   }
 };
 
@@ -176,7 +176,7 @@ export const deleteStaff = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Request could not be completed" });
   }
 };
 
@@ -190,6 +190,6 @@ export const deleteAllStaff = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Request could not be completed" });
   }
 };

@@ -336,32 +336,6 @@ export const majlisAPI = {
     }),
 };
 
-// ==================== COMPLETED SERIES API ====================
-
-export const completedSeriesAPI = {
-  getAll: (filters = {}) => {
-    const params = new URLSearchParams(filters).toString();
-    return apiCall(`/completed-series?${params}`);
-  },
-
-  create: (data) =>
-    apiCall("/completed-series", {
-      method: "POST",
-      body: JSON.stringify(data),
-    }),
-
-  update: (id, data) =>
-    apiCall(`/completed-series/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    }),
-
-  delete: (id) =>
-    apiCall(`/completed-series/${id}`, {
-      method: "DELETE",
-    }),
-};
-
 // ==================== NOTIFICATIONS API ====================
 
 export const notificationsAPI = {

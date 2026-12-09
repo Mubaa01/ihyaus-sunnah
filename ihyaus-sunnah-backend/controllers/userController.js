@@ -41,7 +41,7 @@ export const getCurrentUser = async (req, res) => {
     console.error("Get current user error:", error.message);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: "Request could not be completed"
     });
   }
 };
@@ -80,7 +80,7 @@ export const updateCurrentUser = async (req, res) => {
     console.error("Update current user error:", error.message);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: "Request could not be completed"
     });
   }
 };
@@ -120,7 +120,7 @@ export const getAllUsers = async (req, res) => {
     console.error("❌ Get users error:", error.message);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: "Request could not be completed"
     });
   }
 };
@@ -146,7 +146,7 @@ export const getUserById = async (req, res) => {
     console.error("❌ Get user error:", error.message);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: "Request could not be completed"
     });
   }
 };
@@ -209,7 +209,7 @@ export const updateUserRole = async (req, res) => {
     console.error("❌ Update user role error:", error.message);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: "Request could not be completed"
     });
   }
 };
@@ -244,7 +244,7 @@ export const toggleUserActive = async (req, res) => {
     console.error("❌ Toggle user active error:", error.message);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: "Request could not be completed"
     });
   }
 };
@@ -288,7 +288,7 @@ export const deleteUser = async (req, res) => {
     console.error("❌ Delete user error:", error.message);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: "Request could not be completed"
     });
   }
 };

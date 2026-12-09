@@ -8,7 +8,7 @@ export const getActivities = async (req, res) => {
       .limit(Number(limit));
     res.json(activities);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -24,7 +24,7 @@ export const addActivity = async (req, res) => {
     await activity.save();
     res.status(201).json(activity);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -33,6 +33,6 @@ export const clearActivities = async (req, res) => {
     await Activity.deleteMany({});
     res.json({ success: true, message: "Activity log cleared" });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };

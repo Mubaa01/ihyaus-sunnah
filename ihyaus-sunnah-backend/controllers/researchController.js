@@ -4,7 +4,7 @@ import { saveTelegramMessageAsResearch } from "../services/telegramResearchServi
 import { isAdminUser } from "../middleware/authMiddleware.js";
 import { pickAllowedFields } from "../utils/pickAllowedFields.js";
 import { recordActivity } from "../utils/auditActivity.js";
-import { TelegramUpdate } from "../models/TelegramUpdate.js";
+import { claimTelegramUpdate, releaseTelegramUpdate } from "../utils/telegramUpdate.js";
 
 const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const MAX_PDF_BYTES = 25 * 1024 * 1024;
@@ -48,7 +48,7 @@ export const createResearch = async (req, res) => {
     const research = await Research.create(data);
     res.status(201).json({ success: true, message: "Research created successfully", data: research });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -70,7 +70,7 @@ export const getAllResearch = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -89,7 +89,7 @@ export const getResearchById = async (req, res) => {
 
     res.json({ success: true, data: research });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -151,7 +151,7 @@ export const getTelegramResearchUrl = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -240,7 +240,7 @@ export const getTelegramResearchPdf = async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.send(fileBuffer);
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -258,9 +258,8 @@ export const ingestTelegramResearch = async (req, res) => {
     }
 
     if (Number.isInteger(req.body.update_id)) {
-      const alreadyProcessed = await TelegramUpdate.exists({ updateId: req.body.update_id });
-      if (alreadyProcessed) return res.json({ success: true, message: "Telegram update already processed" });
-      await TelegramUpdate.create({ updateId: req.body.update_id, source: "research" });
+      const claimed = await claimTelegramUpdate(req.body.update_id, "research");
+      if (!claimed) return res.json({ success: true, message: "Telegram update already processed" });
     }
 
     const message = req.body.channel_post || req.body.message;
@@ -281,7 +280,8 @@ export const ingestTelegramResearch = async (req, res) => {
       data: result.research,
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({ success: false, message: error.message });
+    await releaseTelegramUpdate(req.body?.update_id, "research");
+    res.status(error.statusCode || 500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -304,7 +304,7 @@ export const updateResearch = async (req, res) => {
     }
     res.json({ success: true, message: "Research updated successfully", data: updated });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -321,6 +321,6 @@ export const deleteResearch = async (req, res) => {
     await recordActivity({ type: "research", action: "deleted", details: "Research record deleted", reference: String(id), user: req.user.userId });
     res.json({ success: true, message: "Research deleted successfully" });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };

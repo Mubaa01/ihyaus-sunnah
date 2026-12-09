@@ -1,6 +1,7 @@
 // controllers/majlisController.js
 
 import { Majlis } from "../models/Majlis.js";
+import { recordActivity } from "../utils/auditActivity.js";
 
 
 // ========================================
@@ -9,6 +10,7 @@ import { Majlis } from "../models/Majlis.js";
 export const createMajlis = async (req, res) => {
   try {
     const majlis = await Majlis.create(req.body);
+    await recordActivity({ type: "majlis", action: "created", details: "Majlis created", reference: String(majlis._id), user: req.user.userId });
 
     res.status(201).json({
       success: true,
@@ -18,7 +20,7 @@ export const createMajlis = async (req, res) => {
   } catch (error) {
     res.status(400).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
@@ -75,7 +77,7 @@ export const getAllMajlis = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
@@ -104,7 +106,7 @@ export const getSingleMajlis = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
@@ -133,6 +135,8 @@ export const updateMajlis = async (req, res) => {
       });
     }
 
+    await recordActivity({ type: "majlis", action: "updated", details: "Majlis updated", reference: String(updatedMajlis._id), user: req.user.userId });
+
     res.status(200).json({
       success: true,
       message: "Majlis updated successfully",
@@ -141,7 +145,7 @@ export const updateMajlis = async (req, res) => {
   } catch (error) {
     res.status(400).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
@@ -163,6 +167,8 @@ export const deleteMajlis = async (req, res) => {
       });
     }
 
+    await recordActivity({ type: "majlis", action: "deleted", details: "Majlis deleted", reference: String(deletedMajlis._id), user: req.user.userId });
+
     res.status(200).json({
       success: true,
       message: "Majlis deleted successfully",
@@ -170,7 +176,7 @@ export const deleteMajlis = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };

@@ -4,7 +4,7 @@ import { saveTelegramMessageAsMedia } from "../services/telegramMediaService.js"
 import { isAdminUser } from "../middleware/authMiddleware.js";
 import { Readable } from "node:stream";
 import { recordActivity } from "../utils/auditActivity.js";
-import { TelegramUpdate } from "../models/TelegramUpdate.js";
+import { claimTelegramUpdate, releaseTelegramUpdate } from "../utils/telegramUpdate.js";
 import { pickAllowedFields } from "../utils/pickAllowedFields.js";
 
 const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
@@ -74,9 +74,10 @@ export const createMedia = async (req, res) => {
   try {
     const data = pickAllowedFields(req.body, ["title", "description", "mediaCategory", "type", "staffId", "playlistId", "visibility", "url", "thumbnail", "tags"]);
     const media = await Media.create(data);
+    await recordActivity({ type: "media", action: "created", details: "Media record created", reference: String(media._id), user: req.user.userId });
     res.status(201).json({ success: true, message: "Media created successfully", data: media });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -109,7 +110,7 @@ export const getAllMedia = async (req, res) => {
     const media = await Media.find(filter).sort({ createdAt: -1 });
     res.json({ success: true, data: media });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -144,7 +145,7 @@ export const getTelegramMediaUrl = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -160,7 +161,7 @@ export const getTelegramMediaFile = async (req, res) => {
     }
     return proxyTelegramFile(req, res, media.telegramFileId);
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -190,7 +191,7 @@ export const getTelegramThumbnail = async (req, res) => {
 
     return proxyTelegramFile(req, res, media.telegramThumbnailFileId, "image/jpeg");
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -210,7 +211,7 @@ export const getTelegramThumbnailUrl = async (req, res) => {
 
     res.json({ success: true, data: { url: thumbnailUrl } });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -220,9 +221,10 @@ export const updateMedia = async (req, res) => {
     const updates = pickAllowedFields(req.body, ["title", "description", "mediaCategory", "type", "staffId", "playlistId", "visibility", "url", "thumbnail", "tags"]);
     const updated = await Media.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
     if (!updated) return res.status(404).json({ success: false, message: "Media not found" });
+    await recordActivity({ type: "media", action: "updated", details: "Media record updated", reference: String(updated._id), user: req.user.userId });
     res.json({ success: true, message: "Media updated successfully", data: updated });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -234,7 +236,7 @@ export const deleteMedia = async (req, res) => {
     await recordActivity({ type: "media", action: "deleted", details: "Media record deleted", reference: String(id), user: req.user.userId });
     res.json({ success: true, message: "Media deleted successfully" });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -252,9 +254,8 @@ export const ingestTelegramMedia = async (req, res) => {
     }
 
     if (Number.isInteger(req.body.update_id)) {
-      const alreadyProcessed = await TelegramUpdate.exists({ updateId: req.body.update_id });
-      if (alreadyProcessed) return res.json({ success: true, message: "Telegram update already processed" });
-      await TelegramUpdate.create({ updateId: req.body.update_id, source: "media" });
+      const claimed = await claimTelegramUpdate(req.body.update_id, "media");
+      if (!claimed) return res.json({ success: true, message: "Telegram update already processed" });
     }
 
     const message = req.body.channel_post || req.body.message;
@@ -275,7 +276,8 @@ export const ingestTelegramMedia = async (req, res) => {
       data: result.media,
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({ success: false, message: error.message });
+    await releaseTelegramUpdate(req.body?.update_id, "media");
+    res.status(error.statusCode || 500).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -283,9 +285,10 @@ export const ingestTelegramMedia = async (req, res) => {
 export const createPlaylist = async (req, res) => {
   try {
     const playlist = await Playlist.create(pickAllowedFields(req.body, ["playlistName", "mediaType", "trusteeId"]));
+    await recordActivity({ type: "playlist", action: "created", details: "Playlist created", reference: String(playlist._id), user: req.user.userId });
     res.status(201).json({ success: true, message: "Playlist created successfully", data: playlist });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -300,10 +303,11 @@ export const updatePlaylist = async (req, res) => {
     if (!playlist) {
       return res.status(404).json({ success: false, message: "Playlist not found" });
     }
+    await recordActivity({ type: "playlist", action: "updated", details: "Playlist updated", reference: String(playlist._id), user: req.user.userId });
 
     res.json({ success: true, message: "Playlist updated successfully", data: playlist });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: "Request could not be completed" });
   }
 };
 
@@ -317,7 +321,7 @@ export const getPlaylists = async (req, res) => {
     const playlists = await Playlist.find(filter).sort({ createdAt: -1 });
     res.json({ success: true, data: playlists });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Request could not be completed" });
   }
 };
 

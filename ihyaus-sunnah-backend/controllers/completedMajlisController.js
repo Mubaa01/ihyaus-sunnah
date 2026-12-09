@@ -2,6 +2,7 @@
 
 import { CompletedMajlis } from "../models/CompletedMajlis.js";
 import { pickAllowedFields } from "../utils/pickAllowedFields.js";
+import { recordActivity } from "../utils/auditActivity.js";
 
 
 // ========================================
@@ -12,6 +13,7 @@ export const createCompletedMajlis = async (req, res) => {
     const completedMajlis = await CompletedMajlis.create(
       pickAllowedFields(req.body, ["book", "studyPeriod", "summary", "featured", "image", "audio", "video"])
     );
+    await recordActivity({ type: "completed_majlis", action: "created", details: "Completed majlis created", reference: String(completedMajlis._id), user: req.user.userId });
 
     res.status(201).json({
       success: true,
@@ -21,7 +23,7 @@ export const createCompletedMajlis = async (req, res) => {
   } catch (error) {
     res.status(400).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
@@ -63,7 +65,7 @@ export const getAllCompletedMajlis = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
@@ -92,7 +94,7 @@ export const getSingleCompletedMajlis = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
@@ -123,6 +125,8 @@ export const updateCompletedMajlis = async (req, res) => {
       });
     }
 
+    await recordActivity({ type: "completed_majlis", action: "updated", details: "Completed majlis updated", reference: String(updatedCompletedMajlis._id), user: req.user.userId });
+
     res.status(200).json({
       success: true,
       message: "Completed majlis updated successfully",
@@ -131,7 +135,7 @@ export const updateCompletedMajlis = async (req, res) => {
   } catch (error) {
     res.status(400).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
@@ -154,6 +158,8 @@ export const deleteCompletedMajlis = async (req, res) => {
       });
     }
 
+    await recordActivity({ type: "completed_majlis", action: "deleted", details: "Completed majlis deleted", reference: String(deletedCompletedMajlis._id), user: req.user.userId });
+
     res.status(200).json({
       success: true,
       message: "Completed majlis deleted successfully",
@@ -161,7 +167,7 @@ export const deleteCompletedMajlis = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Request could not be completed",
     });
   }
 };
