@@ -9,6 +9,7 @@ import {
   FaUsers,
 } from "react-icons/fa";
 import { usersAPI, currentUserAPI } from "../../../services/api";
+import toast from "react-hot-toast";
 
 const initialForm = { name: "", email: "", role: "admin", temporaryPassword: "" };
 const roleLabels = { director: "Director", admin: "Administrator", staff: "Staff" };
@@ -89,12 +90,11 @@ const UserManagementPage = () => {
     }
   };
 
-  const updateRole = async (user) => {
-    const role = window.prompt(`Enter the new role for ${user.name}: director, admin, or staff`, user.role);
+  const updateRole = async (user, role) => {
     if (!role || !["director", "admin", "staff"].includes(role) || role === user.role) return;
-    if (!window.confirm(`Change ${user.name}'s role to ${roleLabels[role]}?`)) return;
     try {
       await usersAPI.updateRole(user._id, role);
+      toast.success(`${user.name}'s role updated`);
       await loadUsers();
     } catch (requestError) {
       setError(requestError.message || "Unable to update the role.");
@@ -103,9 +103,9 @@ const UserManagementPage = () => {
 
   const toggleActive = async (user) => {
     const action = user.isActive ? "deactivate" : "activate";
-    if (!window.confirm(`Are you sure you want to ${action} ${user.name}'s account?`)) return;
     try {
       await usersAPI.toggleActive(user._id);
+      toast.success(`${user.name}'s account ${action}d`);
       await loadUsers();
     } catch (requestError) {
       setError(requestError.message || "Unable to update the account status.");
@@ -113,9 +113,9 @@ const UserManagementPage = () => {
   };
 
   const deleteAccount = async (user) => {
-    if (!window.confirm(`Delete ${user.name}'s account permanently? This cannot be undone.`)) return;
     try {
       await usersAPI.remove(user._id);
+      toast.success(`${user.name}'s account deleted`);
       await loadUsers();
     } catch (requestError) {
       setError(requestError.message || "Unable to delete the account.");
@@ -151,7 +151,7 @@ const UserManagementPage = () => {
 
       <section className="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-neutral-200 p-5"><div className="flex items-center gap-3"><FaUsers className="text-secondary" /><div><h2 className="text-xl font-semibold text-primary">Console accounts</h2><p className="text-sm text-neutral-500">{users.length} account{users.length === 1 ? "" : "s"}</p></div></div><FaCheckCircle className="text-green-600" /></div>
-        {loading ? <div className="p-8 text-sm text-neutral-500">Loading accounts...</div> : sortedUsers.length === 0 ? <div className="p-8 text-sm text-neutral-500">No accounts found.</div> : <div className="overflow-x-auto"><table className="min-w-full divide-y divide-neutral-200 text-left text-sm"><thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500"><tr><th className="px-5 py-3">Account</th><th className="px-5 py-3">Role</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">First login</th><th className="px-5 py-3">Created</th><th className="px-5 py-3">Actions</th></tr></thead><tbody className="divide-y divide-neutral-100">{sortedUsers.map((user) => { const isCurrent = String(user._id) === String(profile._id); return <tr key={user._id} className="align-top"><td className="px-5 py-4"><p className="font-semibold text-primary">{user.name}</p><p className="mt-1 text-neutral-500">{user.email}</p></td><td className="px-5 py-4 text-neutral-700">{roleLabels[user.role] || user.role}</td><td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${user.isActive ? "bg-green-50 text-green-700" : "bg-neutral-100 text-neutral-500"}`}>{user.isActive ? "Active" : "Inactive"}</span></td><td className="px-5 py-4 text-neutral-600">{user.mustChangePassword ? "Required" : "Complete"}</td><td className="px-5 py-4 text-neutral-600">{formatDate(user.createdAt)}</td><td className="px-5 py-4"><div className="flex flex-wrap gap-2">{!isCurrent && <><button type="button" onClick={() => updateRole(user)} className="rounded-md border border-neutral-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-neutral-50">Role</button><button type="button" onClick={() => toggleActive(user)} className="rounded-md border border-neutral-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-neutral-50">{user.isActive ? "Deactivate" : "Activate"}</button><button type="button" onClick={() => deleteAccount(user)} className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"><FaTrash /> Delete</button></>}</div></td></tr>; })}</tbody></table></div>}
+        {loading ? <div role="status" className="p-8 text-sm text-neutral-500">Loading accounts...</div> : sortedUsers.length === 0 ? <div className="p-8 text-sm text-neutral-500">No accounts found.</div> : <div className="overflow-x-auto"><table className="min-w-full divide-y divide-neutral-200 text-left text-sm"><thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500"><tr><th className="px-5 py-3">Account</th><th className="px-5 py-3">Role</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">First login</th><th className="px-5 py-3">Created</th><th className="px-5 py-3">Actions</th></tr></thead><tbody className="divide-y divide-neutral-100">{sortedUsers.map((user) => { const isCurrent = String(user._id) === String(profile._id); return <tr key={user._id} className="align-top"><td className="px-5 py-4"><p className="font-semibold text-primary">{user.name}</p><p className="mt-1 text-neutral-500">{user.email}</p></td><td className="px-5 py-4 text-neutral-700">{isCurrent ? roleLabels[user.role] || user.role : <select aria-label={`Role for ${user.name}`} value={user.role} onChange={(event) => updateRole(user, event.target.value)} className="rounded-md border border-neutral-200 px-2 py-1 text-sm"><option value="director">Director</option><option value="admin">Administrator</option><option value="staff">Staff</option></select>}</td><td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${user.isActive ? "bg-green-50 text-green-700" : "bg-neutral-100 text-neutral-500"}`}>{user.isActive ? "Active" : "Inactive"}</span></td><td className="px-5 py-4 text-neutral-600">{user.mustChangePassword ? "Required" : "Complete"}</td><td className="px-5 py-4 text-neutral-600">{formatDate(user.createdAt)}</td><td className="px-5 py-4"><div className="flex flex-wrap gap-2">{!isCurrent && <><button type="button" onClick={() => toggleActive(user)} className="rounded-md border border-neutral-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-neutral-50">{user.isActive ? "Deactivate" : "Activate"}</button><button type="button" onClick={() => deleteAccount(user)} className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"><FaTrash /> Delete</button></>}</div></td></tr>; })}</tbody></table></div>}
       </section>
     </div>
   );

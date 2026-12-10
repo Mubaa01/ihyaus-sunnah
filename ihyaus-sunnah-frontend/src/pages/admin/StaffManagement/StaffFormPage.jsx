@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa"
 
 import useStaffAPI from "../../../hooks/useStaffAPI"
+import toast from "react-hot-toast"
 
 const sectionsList = [
   "Administration",
@@ -79,13 +80,13 @@ const StaffFormPage = () => {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Please select a valid image file')
+      toast.error('Please select a valid image file')
       return
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert('File size must be less than 5MB')
+      toast.error('File size must be less than 5MB')
       return
     }
 
@@ -109,9 +110,6 @@ const StaffFormPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!window.confirm("Are you sure you want to save this staff member?")) {
-      return
-    }
     setSaving(true)
     const runSave = async () => {
       try {

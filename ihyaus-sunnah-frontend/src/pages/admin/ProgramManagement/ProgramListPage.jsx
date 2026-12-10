@@ -15,13 +15,18 @@ import {
 } from "react-icons/fa"
 
 import useProgramsAPI from "../../../hooks/useProgramsAPI"
+import ConfirmDialog from "../../../components/admin/ConfirmDialog"
+import toast from "react-hot-toast"
+import { ErrorState, LoadingState, EmptyState } from "../../../components/admin/AsyncState"
 
 const ProgramListPage = () => {
-  const { programs, removeProgram } = useProgramsAPI()
+  const { programs, loading, error, removeProgram, refreshPrograms } = useProgramsAPI()
 
   const [search, setSearch] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("All")
   const [statusFilter, setStatusFilter] = useState("All")
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   const filteredPrograms = useMemo(() => {
     return programs.filter((program) => {
@@ -40,9 +45,19 @@ const ProgramListPage = () => {
     })
   }, [programs, search, categoryFilter, statusFilter])
 
-  const handleDeleteClick = (id) => {
-    if (window.confirm("Are you sure you want to delete this program?")) {
-      removeProgram(id)
+  const handleDeleteClick = (program) => setDeleteTarget(program)
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      await removeProgram(deleteTarget.slug)
+      toast.success("Program deleted")
+      setDeleteTarget(null)
+    } catch (err) {
+      toast.error(err.message || "Could not delete program")
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -83,6 +98,7 @@ const ProgramListPage = () => {
             <FaSearch className="absolute top-1/2 left-5 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
+              aria-label="Search programs"
               placeholder="Search programs..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -120,7 +136,10 @@ const ProgramListPage = () => {
       </div>
 
       {/* PROGRAMS GRID */}
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+      {loading && <LoadingState label="Loading programs..." />}
+      {!loading && error && <ErrorState message={error} onRetry={refreshPrograms} />}
+
+      {!loading && !error && <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
 
         {filteredPrograms.map((program, index) => (
           <motion.div
@@ -206,7 +225,8 @@ const ProgramListPage = () => {
                 </Link>
 
                 <button
-                  onClick={() => handleDeleteClick(program.slug)}
+                  onClick={() => handleDeleteClick(program)}
+                  aria-label={`Delete ${program.title}`}
                   className="w-full sm:w-14 rounded-2xl border border-red-200 text-red-500 flex items-center justify-center hover:bg-red-50 transition"
                 >
                   <FaTrash />
@@ -219,22 +239,21 @@ const ProgramListPage = () => {
           </motion.div>
         ))}
 
-      </div>
+      </div>}
 
       {/* EMPTY STATE */}
-      {filteredPrograms.length === 0 && (
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-soft py-24 text-center">
-          <FaBookOpen className="mx-auto text-6xl text-gray-300 mb-5" />
-
-          <h3 className="text-3xl font-bold text-primary">
-            No Programs Found
-          </h3>
-
-          <p className="text-gray-500 mt-3">
-            Try adjusting your filters or search.
-          </p>
-        </div>
+      {!loading && !error && filteredPrograms.length === 0 && (
+        <EmptyState title="No programs found" message="Try adjusting your filters or search." />
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        title="Delete program?"
+        message={deleteTarget ? `This will permanently remove ${deleteTarget.title}.` : ""}
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => !deleting && setDeleteTarget(null)}
+      />
     </div>
   )
 }

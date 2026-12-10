@@ -12,13 +12,14 @@ import {
   FaShieldAlt,
   FaSignOutAlt,
   FaUser,
+  FaTimes,
 } from "react-icons/fa";
 import { AnimatePresence, motion } from "framer-motion";
 import useMediaLibraryAPI from "../../hooks/useMediaLibraryAPI";
 import useNotificationsAPI from "../../hooks/useNotificationsAPI";
 import useProgramsAPI from "../../hooks/useProgramsAPI";
 import useStaffAPI from "../../hooks/useStaffAPI";
-import { currentUserAPI } from "../../services/api";
+import { authAPI, currentUserAPI } from "../../services/api";
 
 const handleLogout = async (navigate, closeMenu) => {
   closeMenu?.();
@@ -204,6 +205,7 @@ const AdminTopbar = ({ setIsOpen }) => {
               <FaSearch className="text-neutral-400" />
               <input
                 type="text"
+                aria-label="Search staff, programs, and media"
                 placeholder="Search staff, programs, media"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
@@ -214,10 +216,10 @@ const AdminTopbar = ({ setIsOpen }) => {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="text-lg leading-none text-neutral-400 hover:text-neutral-600"
+                  className="rounded p-1 text-neutral-400 transition-colors hover:bg-neutral-200 hover:text-neutral-700"
                   aria-label="Clear search"
                 >
-                  x
+                  <FaTimes aria-hidden="true" />
                 </button>
               )}
             </div>

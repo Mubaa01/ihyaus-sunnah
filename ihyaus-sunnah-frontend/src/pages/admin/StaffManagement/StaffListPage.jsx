@@ -11,13 +11,18 @@ import {
 } from "react-icons/fa"
 
 import useStaffAPI from "../../../hooks/useStaffAPI"
+import ConfirmDialog from "../../../components/admin/ConfirmDialog"
+import { ErrorState, LoadingState, EmptyState } from "../../../components/admin/AsyncState"
+import toast from "react-hot-toast"
 
 
 const StaffListPage = () => {
-  const { staff, loading, error, removeStaff } = useStaffAPI();
+  const { staff, loading, error, removeStaff, refreshStaff } = useStaffAPI();
 
   const [search, setSearch] = useState("")
   const [roleFilter, setRoleFilter] = useState("All")
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   // ROLE LABEL MAPPER (same hierarchy logic used across app)
   const getRoleLabel = (role) => {
@@ -52,9 +57,19 @@ const StaffListPage = () => {
     })
   }, [staff, search, roleFilter])
 
-  const handleDeleteClick = (id) => {
-    if (window.confirm("Are you sure you want to delete this staff member?")) {
-      removeStaff(id)
+  const handleDeleteClick = (member) => setDeleteTarget(member)
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      await removeStaff(deleteTarget._id)
+      toast.success("Staff member deleted")
+      setDeleteTarget(null)
+    } catch (err) {
+      toast.error(err.message || "Could not delete staff member")
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -91,6 +106,7 @@ const StaffListPage = () => {
 
             <input
               type="text"
+              aria-label="Search staff by name or position"
               placeholder="Search staff by name or position..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -117,29 +133,9 @@ const StaffListPage = () => {
       </div>
 
       {/* STAFF GRID */}
-      {loading && (
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-soft py-20 text-center">
-          <FaUsers className="mx-auto text-6xl text-gray-300 mb-5" />
-          <h3 className="text-3xl font-bold text-primary">
-            Loading Staff
-          </h3>
-          <p className="text-gray-500 mt-3">
-            Fetching staff records from the database.
-          </p>
-        </div>
-      )}
+      {loading && <LoadingState label="Fetching staff records..." />}
 
-      {!loading && error && (
-        <div className="bg-white rounded-3xl border border-red-100 shadow-soft py-20 px-6 text-center">
-          <FaUsers className="mx-auto text-6xl text-red-200 mb-5" />
-          <h3 className="text-3xl font-bold text-primary">
-            Staff Could Not Be Loaded
-          </h3>
-          <p className="text-gray-500 mt-3">
-            {error}
-          </p>
-        </div>
-      )}
+      {!loading && error && <ErrorState message={error} onRetry={refreshStaff} />}
 
       {!loading && !error && (
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
@@ -227,7 +223,8 @@ const StaffListPage = () => {
                 </Link>
 
                 <button
-                  onClick={() => handleDeleteClick(member._id)}
+                  onClick={() => handleDeleteClick(member)}
+                  aria-label={`Delete ${member.name}`}
                   className="w-full sm:w-14 rounded-2xl border border-red-200 text-red-500 flex items-center justify-center hover:bg-red-50 transition"
                 >
                   <FaTrash />
@@ -243,35 +240,18 @@ const StaffListPage = () => {
       </div>
       )}
 
-      {/* EMPTY STATE */}
       {!loading && !error && filteredStaff.length === 0 && (
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-soft py-24 text-center">
-          <FaUsers className="mx-auto text-6xl text-gray-300 mb-5" />
-
-          <h3 className="text-3xl font-bold text-primary">
-            No Staff Found
-          </h3>
-
-          <p className="text-gray-500 mt-3">
-            Try adjusting your filters or search.
-          </p>
-        </div>
+        <EmptyState title="No staff found" message="Try adjusting your filters or search." />
       )}
 
-      {/* EMPTY STATE */}
-      {!loading && !error && filteredStaff.length === 0 && (
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-soft py-24 text-center">
-          <FaUsers className="mx-auto text-6xl text-gray-300 mb-5" />
-
-          <h3 className="text-3xl font-bold text-primary">
-            No Staff Found
-          </h3>
-
-          <p className="text-gray-500 mt-3">
-            Try adjusting your filters or search.
-          </p>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        title="Delete staff member?"
+        message={deleteTarget ? `This will permanently remove ${deleteTarget.name} from the staff directory.` : ""}
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => !deleting && setDeleteTarget(null)}
+      />
     </div>
   )
 }

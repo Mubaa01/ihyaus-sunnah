@@ -10,6 +10,7 @@ import {
   researchStatusOptions,
 } from "../../../constants/researchOptions"
 import useStudentResearchAPI from "../../../hooks/useStudentResearchAPI"
+import { ErrorState, LoadingState, EmptyState } from "../../../components/admin/AsyncState"
 import { getResearchImageUrl } from "../../../utils/researchPdfStorage"
 import { researchAPI } from "../../../services/api"
 
@@ -28,7 +29,7 @@ const includesSearch = (item, search) => {
 }
 
 const ResearchListPage = () => {
-  const { research, loading, error, removeResearch } = useStudentResearchAPI()
+  const { research, loading, error, removeResearch, refreshResearch } = useStudentResearchAPI()
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("")
@@ -158,23 +159,12 @@ const ResearchListPage = () => {
         </div>
       </div>
 
-      {loading && (
-        <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center shadow-soft">
-          <p className="font-semibold text-primary">Loading research...</p>
-        </div>
-      )}
+      {loading && <LoadingState label="Loading research..." />}
 
-      {!loading && error && (
-        <div className="rounded-2xl border border-red-100 bg-red-50 p-10 text-center text-red-700">
-          {error}
-        </div>
-      )}
+      {!loading && error && <ErrorState message={error} onRetry={() => refreshResearch().catch(() => {})} />}
 
       {!loading && !error && filteredResearch.length === 0 && (
-        <div className="rounded-2xl border border-gray-100 bg-white p-12 text-center shadow-soft">
-          <p className="mb-3 text-xl font-semibold text-primary">No research items found</p>
-          <p className="text-gray-600">Adjust your search or filters to see more results.</p>
-        </div>
+        <EmptyState title="No research items found" message="Adjust your search or filters to see more results." />
       )}
 
       <div className="grid gap-6 xl:grid-cols-2">

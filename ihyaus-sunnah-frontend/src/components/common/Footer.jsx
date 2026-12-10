@@ -37,8 +37,8 @@ const Footer = () => {
             <h3 className="mb-6 font-heading text-xl font-semibold">Contact Information</h3>
             <div className="space-y-5">
               <div className="flex items-start gap-4"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-yellow-400"><FaMapMarkerAlt aria-hidden="true" /></div><p className="leading-relaxed text-gray-300">No. 14 Shehu Idris Street, Magume, Zaria, Kaduna State, Nigeria.</p></div>
-              <div className="flex items-center gap-4"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-yellow-400"><FaPhoneAlt aria-hidden="true" /></div><p className="text-gray-300">+234 803 123 4567</p></div>
-              <div className="flex items-center gap-4"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-yellow-400"><FaEnvelope aria-hidden="true" /></div><p className="text-gray-300">info@ihyaussunnah.org</p></div>
+              <div className="flex items-center gap-4"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-yellow-400"><FaPhoneAlt aria-hidden="true" /></div><a href="tel:+2348031234567" className="text-gray-300 transition hover:text-yellow-400">+234 803 123 4567</a></div>
+              <div className="flex items-center gap-4"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-yellow-400"><FaEnvelope aria-hidden="true" /></div><a href="mailto:info@ihyaussunnah.org" className="text-gray-300 transition hover:text-yellow-400">info@ihyaussunnah.org</a></div>
             </div>
 
             <div className="mt-8">

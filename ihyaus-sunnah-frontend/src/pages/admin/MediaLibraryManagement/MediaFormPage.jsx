@@ -17,6 +17,7 @@ import {
 
 import useStaffAPI from "../../../hooks/useStaffAPI"
 import useMediaLibraryAPI from "../../../hooks/useMediaLibraryAPI"
+import toast from "react-hot-toast"
 
 const emptyForm = {
   title: "",
@@ -119,22 +120,22 @@ const MediaFormPage = () => {
     const isImage = field === 'thumbnail'
 
     if (isVideo && !file.type.startsWith('video/')) {
-      alert('Please select a valid video file')
+      toast.error('Please select a valid video file')
       return
     }
     if (isAudio && !file.type.startsWith('audio/')) {
-      alert('Please select a valid audio file')
+      toast.error('Please select a valid audio file')
       return
     }
     if (isImage && !file.type.startsWith('image/')) {
-      alert('Please select a valid image file')
+      toast.error('Please select a valid image file')
       return
     }
 
     // Validate file size (max 50MB for video/audio, 5MB for images)
     const maxSize = isImage ? 5 * 1024 * 1024 : 50 * 1024 * 1024
     if (file.size > maxSize) {
-      alert(`File size must be less than ${isImage ? '5MB' : '50MB'}`)
+      toast.error(`File size must be less than ${isImage ? '5MB' : '50MB'}`)
       return
     }
 

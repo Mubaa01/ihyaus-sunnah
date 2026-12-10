@@ -18,6 +18,11 @@ const ConfirmDialog = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          role="presentation"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !busy) onCancel()
+          }}
+          tabIndex={-1}
           onClick={() => {
             if (!busy) onCancel()
           }}
@@ -28,9 +33,12 @@ const ConfirmDialog = ({
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
             transition={{ duration: 0.3, type: "spring", damping: 25 }}
             className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-dialog-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-2xl font-bold text-primary mb-3">{title}</h3>
+            <h3 id="confirm-dialog-title" className="text-2xl font-bold text-primary mb-3">{title}</h3>
             {message && <p className="text-gray-600 mb-6">{message}</p>}
 
             <div className="flex gap-3">

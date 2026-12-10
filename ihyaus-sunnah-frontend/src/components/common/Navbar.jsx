@@ -172,7 +172,7 @@ const Navbar = () => {
         </aside>
       </div>
 
-      <div className="h-[80px] sm:h-[88px]" aria-hidden="true" />
+      <div className="h-[48px] sm:h-[56px]" aria-hidden="true" />
     </>
   )
 }

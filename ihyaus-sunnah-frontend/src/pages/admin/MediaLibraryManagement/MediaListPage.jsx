@@ -19,6 +19,7 @@ import {
 import useStaffAPI from "../../../hooks/useStaffAPI"
 import useMediaLibraryAPI from "../../../hooks/useMediaLibraryAPI"
 import ConfirmDialog from "../../../components/admin/ConfirmDialog"
+import { ErrorState, LoadingState, EmptyState } from "../../../components/admin/AsyncState"
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api"
 
@@ -30,6 +31,7 @@ const MediaListPage = () => {
     loading,
     error,
     removeMedia,
+    refreshMedia,
   } = useMediaLibraryAPI({})
 
   const [search, setSearch] = useState("")
@@ -162,6 +164,7 @@ const MediaListPage = () => {
             <FaSearch className="absolute top-1/2 left-5 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
+              aria-label="Search media"
               placeholder="Search media..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -366,31 +369,13 @@ const MediaListPage = () => {
       </div>
 
       {/* EMPTY STATE */}
-      {!loading && filteredMediaItems.length === 0 && (
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-soft py-24 text-center">
-          <FaImages className="mx-auto text-6xl text-gray-300 mb-5" />
-
-          <h3 className="text-3xl font-bold text-primary">
-            No Media Found
-          </h3>
-
-          <p className="text-gray-500 mt-3">
-            Try adjusting your filters or upload new media content.
-          </p>
-        </div>
+      {!loading && !error && filteredMediaItems.length === 0 && (
+        <EmptyState title="No media found" message="Try adjusting your filters or upload new media content." />
       )}
 
-      {loading && (
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-soft py-24 text-center text-gray-500">
-          Loading media...
-        </div>
-      )}
+      {loading && <LoadingState label="Loading media..." />}
 
-      {error && (
-        <div className="bg-red-50 rounded-3xl border border-red-100 p-6 text-red-700">
-          {error}
-        </div>
-      )}
+      {!loading && error && <ErrorState message={error} onRetry={() => refreshMedia({})} />}
 
             <ConfirmDialog
         isOpen={showModal}

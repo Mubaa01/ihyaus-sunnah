@@ -1,4 +1,4 @@
-// src/pages/admin/ProgramManagement/ProgramFormPage.jsx
+﻿// src/pages/admin/ProgramManagement/ProgramFormPage.jsx
 
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
@@ -20,6 +20,7 @@ import {
 } from "react-icons/fa"
 
 import useProgramsAPI from "../../../hooks/useProgramsAPI"
+import toast from "react-hot-toast"
 
 // TODO: Replace all program mock logic with real API
 
@@ -424,13 +425,13 @@ const ProgramFormPage = () => {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Please select a valid image file')
+      toast.error('Please select a valid image file')
       return
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert('File size must be less than 5MB')
+      toast.error('File size must be less than 5MB')
       return
     }
 
@@ -449,13 +450,13 @@ const ProgramFormPage = () => {
 
     // Validate file type
     if (!file.type.startsWith('video/')) {
-      alert('Please select a valid video file')
+      toast.error('Please select a valid video file')
       return
     }
 
     // Validate file size (max 100MB)
     if (file.size > 100 * 1024 * 1024) {
-      alert('File size must be less than 100MB')
+      toast.error('File size must be less than 100MB')
       return
     }
 
@@ -475,13 +476,13 @@ const ProgramFormPage = () => {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Please select a valid image file')
+      toast.error('Please select a valid image file')
       return
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert('File size must be less than 5MB')
+      toast.error('File size must be less than 5MB')
       return
     }
 
@@ -501,13 +502,13 @@ const ProgramFormPage = () => {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Please select a valid image file')
+      toast.error('Please select a valid image file')
       return
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert('File size must be less than 5MB')
+      toast.error('File size must be less than 5MB')
       return
     }
 
@@ -545,9 +546,6 @@ const ProgramFormPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!window.confirm("Are you sure you want to save this program?")) {
-      return
-    }
     setSaving(true)
 
     const generatedSlug = !id
@@ -882,7 +880,7 @@ const ProgramFormPage = () => {
                     onClick={() => removeSection(index)}
                     className="text-[#B91C1C] hover:text-[#7F1D1D]"
                   >
-                    ×
+                    Ã—
                   </button>
                 </div>
               ))}
@@ -914,7 +912,7 @@ const ProgramFormPage = () => {
                     onClick={() => removeFeature(index)}
                     className="text-[#B91C1C] hover:text-[#7F1D1D]"
                   >
-                    ×
+                    Ã—
                   </button>
                 </div>
               ))}
@@ -946,7 +944,7 @@ const ProgramFormPage = () => {
                     onClick={() => removeObjective(index)}
                     className="text-[#B91C1C] hover:text-[#7F1D1D]"
                   >
-                    ×
+                    Ã—
                   </button>
                 </div>
               ))}
@@ -985,7 +983,7 @@ const ProgramFormPage = () => {
                     onClick={() => removeCategory(catIndex)}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#F1B4B4] text-[#B91C1C] hover:bg-[#FFF1F1]"
                   >
-                    ×
+                    Ã—
                   </button>
                 </div>
 
@@ -1081,7 +1079,7 @@ const ProgramFormPage = () => {
                                   ? "bg-blue-500 text-white"
                                   : "bg-gray-700 text-white"
                               }`}>
-                                {video.provider === "telegram" ? "📱 TG" : "🔗 URL"}
+                                {video.provider === "telegram" ? "ðŸ“± TG" : "ðŸ”— URL"}
                               </span>
                             </div>
 
@@ -1175,7 +1173,7 @@ const ProgramFormPage = () => {
                           onClick={() => removeOutcome(catIndex, outIndex)}
                           className="text-[#B91C1C] hover:text-[#7F1D1D]"
                         >
-                          ×
+                          Ã—
                         </button>
                       </div>
                     ))}
@@ -1249,7 +1247,7 @@ const ProgramFormPage = () => {
                       }}
                       className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#B91C1C] text-sm text-white hover:bg-[#7F1D1D]"
                     >
-                      ×
+                      Ã—
                     </button>
                   </div>
                 ))}
@@ -1368,3 +1366,4 @@ const Select = ({ label, options, className = "", ...props }) => (
 )
 
 export default ProgramFormPage
+
