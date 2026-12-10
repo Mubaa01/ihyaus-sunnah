@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FiArrowRight, FiBookOpen, FiHeart, FiUsers } from "react-icons/fi";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 
 const highlights = [
   {
@@ -22,16 +23,7 @@ const highlights = [
 ];
 
 const HeroSection = () => {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
-
-    updatePreference();
-    mediaQuery.addEventListener?.("change", updatePreference);
-    return () => mediaQuery.removeEventListener?.("change", updatePreference);
-  }, []);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const entry = (delay) => ({
     hidden: prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
@@ -102,6 +94,7 @@ const HeroSection = () => {
           muted
           playsInline
           preload="metadata"
+          poster="/ihyau.jpg"
           className="absolute inset-0 h-full w-full object-cover"
         >
           <source src="/videos/home-hero.mp4" type="video/mp4" />

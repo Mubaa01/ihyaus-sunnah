@@ -1,6 +1,7 @@
 // src/pages/public/AboutPage.jsx
 
 import { motion } from "framer-motion"
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion"
 import { Link } from "react-router-dom"
 import {
   FaBookOpen,
@@ -95,6 +96,8 @@ const aboutVerse = {
 }
 
 const AboutPage = () => {
+  const prefersReducedMotion = usePrefersReducedMotion()
+
   return (
     <div className="bg-white overflow-hidden">
       {/* HERO SECTION */}
@@ -111,7 +114,7 @@ const AboutPage = () => {
 
         <div className="relative container-custom py-20 lg:py-28 z-10">
           <motion.div
-            initial="hidden"
+            initial={prefersReducedMotion ? false : "hidden"}
             animate="visible"
             variants={fadeUp}
             className="max-w-4xl"
@@ -143,17 +146,13 @@ const AboutPage = () => {
             <QuranVersePanel {...aboutVerse} className="mb-10 max-w-3xl" />
 
             <div className="flex flex-wrap gap-5">
-              <Link to="/programs">
-                <button className="btn-primary">
-                  Explore Programs
-                  <FiArrowRight />
-                </button>
+              <Link to="/programs" className="btn-primary gap-2">
+                Explore Programs
+                <FiArrowRight />
               </Link>
 
-              <Link to="/staff">
-                <button className="btn-outline">
-                  Meet Our Staff
-                </button>
+              <Link to="/staff" className="btn-outline">
+                Meet Our Staff
               </Link>
             </div>
           </motion.div>
@@ -422,11 +421,9 @@ const AboutPage = () => {
             </p>
 
             <div className="flex flex-wrap justify-center gap-5">
-              <Link to="/programs">
-                <button className="btn-outline flex items-center gap-2">
-                  Explore Programs
-                  <FaArrowRight />
-                </button>
+              <Link to="/programs" className="btn-outline flex items-center gap-2">
+                Explore Programs
+                <FaArrowRight />
               </Link>
             </div>
           </motion.div>

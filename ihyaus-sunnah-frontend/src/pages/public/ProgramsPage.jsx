@@ -374,8 +374,8 @@ const ProgramsPage = () => {
                 </div>
 
                 {(featuredProgram.slug || featuredProgram._id || featuredProgram.id) && (
-                  <Link to={`/programs/${featuredProgram.slug || featuredProgram._id || featuredProgram.id}`}>
-                    <button className="btn-primary">View Featured Program</button>
+                  <Link className="btn-primary" to={`/programs/${featuredProgram.slug || featuredProgram._id || featuredProgram.id}`}>
+                    View Featured Program
                   </Link>
                 )}
               </motion.div>
@@ -410,11 +410,12 @@ const ProgramsPage = () => {
               <span className="block text-yellow-400 mt-2">The Classroom</span>
             </h2>
             <p className="text-lg md:text-2xl text-gray-200 leading-relaxed mb-12">
-              Through what the school generates, we organize public lectures, and provide meaningful educational opportunities that help transform society. Through this efforts, we are able to expand and sustain our impact.
+              Through what the school generates, we provide meaningful educational opportunities that help transform society. Through these efforts, we are able to expand and sustain our impact.
             </p>
-            <Link to="/donate">
-              <button className="btn-primary">Donate & Support</button>
-            </Link>
+            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link to="/about" className="btn-primary">Learn About Our Work</Link>
+              <span className="text-sm text-gray-200/80">Online donations are temporarily unavailable.</span>
+            </div>
           </motion.div>
         </div>
       </section>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { FaArrowLeft } from "react-icons/fa"
 import QuranVersePanel from "../common/QuranVersePanel"
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion"
 
 const fallbackHeroImage =
   "https://images.unsplash.com/photo-1519817650390-64a93db51149?q=80&w=2000&auto=format&fit=crop"
@@ -62,6 +63,7 @@ const ctaByStatus = {
 }
 
 const ProgramHeroSection = ({ program }) => {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const title = program.title || "Educational Program"
   const categoryKey = String(program.category || "").trim().toLowerCase()
   const theme = categoryThemes[categoryKey] || fallbackTheme
@@ -90,15 +92,15 @@ const ProgramHeroSection = ({ program }) => {
 
       <div className="container-custom relative z-10 py-20 lg:py-28">
         <motion.div
-          initial={{ opacity: 0, y: 44 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 44 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: "easeOut" }}
           className="max-w-5xl"
         >
           <motion.div
-            initial={{ opacity: 0, x: -18 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -18 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.5 }}
             className="mb-7"
           >
             <Link
@@ -111,27 +113,27 @@ const ProgramHeroSection = ({ program }) => {
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 24 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.65, delay: prefersReducedMotion ? 0 : 0.1 }}
             className="mb-5 max-w-4xl text-4xl font-bold leading-tight text-white md:text-6xl"
           >
             {title}
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.15 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.75, delay: prefersReducedMotion ? 0 : 0.15 }}
             className="mb-7 max-w-3xl text-base leading-relaxed text-gray-200 md:text-xl"
           >
             {programSummary}
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.2 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.85, delay: prefersReducedMotion ? 0 : 0.2 }}
             className="max-w-3xl"
           >
             <QuranVersePanel

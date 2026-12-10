@@ -84,11 +84,9 @@ const ProgramDetailsPage = () => {
           <p className="mx-auto mb-7 max-w-md text-muted">
             We could not open this program page. You can return to the program directory and choose another available program.
           </p>
-          <Link to="/programs">
-            <button className="btn-primary gap-2">
-              <FaArrowLeft />
-              Back to Programs
-            </button>
+          <Link to="/programs" className="btn-primary gap-2">
+            <FaArrowLeft />
+            Back to Programs
           </Link>
         </motion.div>
       </div>

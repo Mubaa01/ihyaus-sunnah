@@ -29,7 +29,7 @@ const Footer = () => {
           <div>
             <h3 className="mb-6 font-heading text-xl font-semibold">Educational Programs</h3>
             <ul className="space-y-4 text-gray-300">
-              <li>Islamiyyah</li><li>Tahfeez</li><li>Arabic Studies</li><li>Western Education</li><li>Public Majlis</li><li>Private Classes</li>
+              <li>Islamiyyah</li><li>Tahfeez</li><li>Arabic Studies</li><li>Western Education</li><li>Private Classes</li>
             </ul>
           </div>
 

@@ -7,9 +7,10 @@ import MediaPlayerModal from '../../components/media/MediaPlayerModal'
 import useMediaLibraryAPI from '../../hooks/useMediaLibraryAPI'
 import useStaffAPI from '../../hooks/useStaffAPI'
 import QuranVersePanel from '../../components/common/QuranVersePanel'
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion'
 import { mediaAPI } from '../../services/api'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
+const API_BASE_URL = import.meta.env.VITE_API_URL || `${window.location.origin}/api`
 
 const mediaVerse = {
   arabic: 'ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ بِالْحِكْمَةِ وَالْمَوْعِظَةِ الْحَسَنَةِ',
@@ -133,12 +134,20 @@ const AudioListItem = ({ media, onPlay, getThumbnail, getId }) => {
 }
 
 const MediaLibraryPage = () => {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const { trusteeId } = useParams()
   const [activeTab, setActiveTab] = useState('audio')
   const [selectedPlaylist, setSelectedPlaylist] = useState(null)
   const [selectedMedia, setSelectedMedia] = useState(null)
 
-  const { mediaItems, playlists } = useMediaLibraryAPI({ visibility: 'public' })
+  const {
+    mediaItems,
+    playlists,
+    loading,
+    error,
+    refreshMedia,
+    refreshPlaylists,
+  } = useMediaLibraryAPI({ visibility: 'public' })
   const { groupedStaff } = useStaffAPI()
   const trustees = [
     ...(groupedStaff.directors || []),
@@ -236,10 +245,13 @@ const MediaLibraryPage = () => {
   const isAudio = activeTab === 'audio'
 
   const renderMediaCard = (media, icon) => (
-    <motion.div
+    <motion.button
+      type="button"
       key={getId(media)}
       whileHover={{ y: -4 }}
-      className={`group bg-white border border-gray-100 overflow-hidden shadow-soft cursor-pointer hover:shadow-xl transition-all duration-300 rounded-lg ${
+      whileFocus={{ y: -4 }}
+      aria-label={`Open ${media.title || 'media item'}`}
+      className={`group w-full text-left bg-white border border-gray-100 overflow-hidden shadow-soft cursor-pointer hover:shadow-xl transition-all duration-300 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
         isShortMedia(media) ? 'max-w-[270px] w-full mx-auto' : ''
       }`}
       onClick={() => setSelectedMedia(media)}
@@ -261,7 +273,7 @@ const MediaLibraryPage = () => {
         <h4 className="font-semibold text-primary mb-2 line-clamp-2">{media.title}</h4>
         <p className="text-sm text-gray-600 line-clamp-2">{media.description}</p>
       </div>
-    </motion.div>
+    </motion.button>
   )
 
   const renderShortLibrary = (title, icon) => (
@@ -588,11 +600,12 @@ const MediaLibraryPage = () => {
       <section className="relative overflow-hidden">
         <div className="min-h-[50vh] lg:min-h-[60vh] py-20 lg:py-28 relative flex items-center overflow-hidden">
           <video
-            autoPlay
+            autoPlay={!prefersReducedMotion}
             loop
             muted
             playsInline
             preload="metadata"
+            poster="/ihyau.jpg"
             className="absolute inset-0 w-full h-full object-cover"
           >
             <source src="/videos/staff-hero.mp4" type="video/mp4" />
@@ -654,7 +667,27 @@ const MediaLibraryPage = () => {
           )}
 
           <div className="py-16">
-            {trusteeId ? (
+            {loading ? (
+              <div className="rounded-lg border border-gray-100 bg-cream/50 p-8 text-center" role="status" aria-live="polite">
+                <p className="font-semibold text-primary">Loading media library...</p>
+                <p className="mt-1 text-sm text-gray-600">Please wait while the latest collections are loaded.</p>
+              </div>
+            ) : error ? (
+              <div className="rounded-lg border border-red-100 bg-red-50 p-8 text-center" role="alert">
+                <p className="font-semibold text-red-800">The media library could not be loaded.</p>
+                <p className="mt-1 text-sm text-red-700">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    refreshMedia({ visibility: 'public' })
+                    refreshPlaylists()
+                  }}
+                  className="btn-primary mt-5"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : trusteeId ? (
               renderTrusteeAudioPage()
             ) : activeTab === 'short' ? (
               renderShortLibrary('Short Videos', <FiPlay className="w-6 h-6 text-primary" />)

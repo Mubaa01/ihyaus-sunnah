@@ -106,6 +106,7 @@ const AdminSidebar = ({
       staff.length,
       stats.totalMajlis,
       unreadCount,
+      adminUser?.role,
     ]
   );
 
@@ -249,25 +250,24 @@ const AdminSidebar = ({
               </div>
             )}
             {!isCollapsed && (
-              <>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-primary">
-                    {adminUser?.name ? `Admin ${adminUser.name}` : "Admin User"}
-                  </p>
-                  <p className="truncate text-xs text-neutral-400">
-                    {adminUser?.role || "Super Administrator"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleLogout(navigate)}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-white hover:text-red-600"
-                  aria-label="Logout"
-                >
-                  <FaSignOutAlt />
-                </button>
-              </>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-primary">
+                  {adminUser?.name ? `Admin ${adminUser.name}` : "Admin User"}
+                </p>
+                <p className="truncate text-xs text-neutral-400">
+                  {adminUser?.role || "Super Administrator"}
+                </p>
+              </div>
             )}
+            <button
+              type="button"
+              onClick={() => handleLogout(navigate)}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-white hover:text-red-600"
+              aria-label="Logout"
+              title="Logout"
+            >
+              <FaSignOutAlt />
+            </button>
           </div>
         </div>
       </aside>

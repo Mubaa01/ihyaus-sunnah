@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { Link } from "react-router-dom"
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion"
 
 import {
   FaCrown,
@@ -13,6 +14,7 @@ import {
 import useStaffAPI from "../../hooks/useStaffAPI"
 
 const OrganizationPage = () => {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const { staff } = useStaffAPI()
 
   const directors = staff.filter(
@@ -164,7 +166,7 @@ const OrganizationPage = () => {
 
         <div className="relative container-custom py-20 lg:py-28 z-10">
           <motion.div
-            initial="hidden"
+            initial={prefersReducedMotion ? false : "hidden"}
             animate="visible"
             variants={fadeUp}
             className="max-w-4xl"
@@ -195,16 +197,12 @@ const OrganizationPage = () => {
             </p>
 
             <div className="flex flex-wrap gap-5">
-              <Link to="/staff">
-                <button className="btn-primary">
-                  Meet Our Team
-                </button>
+              <Link to="/staff" className="btn-primary">
+                Meet Our Team
               </Link>
 
-              <Link to="/about">
-                <button className="btn-outline">
-                  Learn More
-                </button>
+              <Link to="/about" className="btn-outline">
+                Learn More
               </Link>
             </div>
           </motion.div>

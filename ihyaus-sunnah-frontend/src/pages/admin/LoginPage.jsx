@@ -25,7 +25,7 @@ const buildLoginError = (err) => {
         tone: "danger",
         title: "Password too short",
         message:
-          "Your password must be at least 6 characters. Check what you entered and try again.",
+          "Your administrator password must be at least 12 characters and include uppercase, lowercase, number, and special characters.",
       };
     }
     return {
@@ -103,9 +103,9 @@ const toneStyles = {
   },
   warning: {
     wrap: "border-yellow-200 bg-yellow-100",
-    title: "text-yellow-300",
-    body: "text-neutral-700",
-    icon: "text-yellow-300",
+    title: "text-yellow-900",
+    body: "text-yellow-900",
+    icon: "text-yellow-800",
   },
 };
 

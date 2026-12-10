@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import QuranVersePanel from "../common/QuranVersePanel";
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 
 const staffVerse = {
   arabic: "وَلْتَكُن مِّنكُمْ أُمَّةٌ يَدْعُونَ إِلَى الْخَيْرِ",
@@ -10,17 +11,20 @@ const staffVerse = {
 };
 
 const StaffHero = () => {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   return (
     <section className="relative overflow-hidden">
       <div className="min-h-[40vh] lg:min-h-[50vh] py-20 lg:py-28 relative flex items-center overflow-hidden">
         
         {/* Background Video */}
         <video
-          autoPlay
+          autoPlay={!prefersReducedMotion}
           loop
           muted
           playsInline
           preload="metadata"
+          poster="/ihyau.jpg"
           className="absolute inset-0 w-full h-full object-cover"
         >
           <source src="/videos/staff-hero.mp4" type="video/mp4" />
@@ -46,18 +50,18 @@ const StaffHero = () => {
             </motion.p>
 
             <motion.h1
-              initial={{ opacity: 0, y: 30 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: prefersReducedMotion ? 0 : 0.2 }}
               className="text-5xl md:text-7xl font-serif font-bold leading-tight mb-6"
             >
               Leadership & Staff Directory
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0 }}
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: prefersReducedMotion ? 0 : 0.4 }}
               className="text-xl text-gray-200 leading-relaxed max-w-3xl"
             >
               Meet the dedicated scholars, teachers, administrators, and
@@ -67,7 +71,7 @@ const StaffHero = () => {
 
             <QuranVersePanel
               {...staffVerse}
-              className="max-w-3xl mt-40 mx-auto"
+              className="mx-auto mt-8 max-w-3xl"
             />
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mt-10 mb-0">

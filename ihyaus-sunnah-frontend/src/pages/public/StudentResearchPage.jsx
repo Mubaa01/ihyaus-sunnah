@@ -16,6 +16,7 @@ import {
 import { researchAPI } from "../../services/api"
 import useStudentResearchAPI from "../../hooks/useStudentResearchAPI"
 import QuranVersePanel from "../../components/common/QuranVersePanel"
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion"
 import {
   getResearchStatusLabel,
   researchCategories,
@@ -298,6 +299,7 @@ const formatDate = (date) => {
 }
 
 const StudentResearchPage = () => {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const [filters, setFilters] = useState(defaultFilters)
   const [pdfLinks, setPdfLinks] = useState({})
   const [imageLinks, setImageLinks] = useState({})
@@ -411,11 +413,12 @@ const StudentResearchPage = () => {
       <section className="relative min-h-[50vh] lg:min-h-[60vh] overflow-hidden">
         <div className="absolute inset-0 overflow-hidden">
           <video
-            autoPlay
+            autoPlay={!prefersReducedMotion}
             loop
             muted
             playsInline
             preload="metadata"
+            poster="/ihyau.jpg"
             className="absolute inset-0 h-full w-full object-cover"
           >
             <source src="/videos/reseach-hero.mp4" type="video/mp4" />
@@ -428,9 +431,9 @@ const StudentResearchPage = () => {
         <div className="container-custom relative z-10 flex min-h-[50vh] lg:min-h-[60vh] items-center py-20 lg:py-28 text-white">
           <div className="grid w-full gap-10 lg:grid-cols-[1fr_360px] lg:items-end">
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.7 }}
             >
               {/* <span className="mb-5 inline-flex items-center gap-2 border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-goldSoft backdrop-blur">
                 <FiBookOpen />
@@ -453,9 +456,9 @@ const StudentResearchPage = () => {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.7, delay: prefersReducedMotion ? 0 : 0.15 }}
               className="grid grid-cols-3 border border-white/15 bg-black/20 backdrop-blur-md"
             >
               <div className="border-r border-white/10 p-5">

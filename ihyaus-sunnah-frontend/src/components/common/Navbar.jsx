@@ -7,6 +7,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false)
   const menuButtonRef = useRef(null)
   const closeButtonRef = useRef(null)
+  const mobileNavigationRef = useRef(null)
   const location = useLocation()
 
   const navLinks = [
@@ -31,16 +32,41 @@ const Navbar = () => {
   useEffect(() => {
     if (!isOpen) return undefined
 
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
     closeButtonRef.current?.focus()
+
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setIsOpen(false)
         menuButtonRef.current?.focus()
+        return
+      }
+
+      if (event.key !== "Tab") return
+
+      const focusableElements = mobileNavigationRef.current?.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+      if (!focusableElements?.length) return
+
+      const firstElement = focusableElements[0]
+      const lastElement = focusableElements[focusableElements.length - 1]
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault()
+        lastElement.focus()
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault()
+        firstElement.focus()
       }
     }
 
     document.addEventListener("keydown", handleKeyDown)
-    return () => document.removeEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
   }, [isOpen])
 
   const closeMenu = () => {
@@ -65,9 +91,9 @@ const Navbar = () => {
                 <div className="absolute inset-0 bg-gold/30 opacity-0 blur-2xl transition group-hover:opacity-100" />
               </div>
               <div>
-                <h1 className={`whitespace-nowrap font-heading text-lg font-bold leading-tight transition md:text-xl ${scrolled ? "text-primary" : "text-white"}`}>
+                <span className={`whitespace-nowrap font-heading text-lg font-bold leading-tight transition md:text-xl ${scrolled ? "text-primary" : "text-white"}`}>
                   Ihyaus Sunnah
-                </h1>
+                </span>
                 <p className={`whitespace-nowrap text-[9px] uppercase tracking-[0.24em] leading-tight transition md:text-[10px] ${scrolled ? "text-gold" : "text-goldSoft"}`}>
                   Foundation
                 </p>
@@ -79,6 +105,7 @@ const Navbar = () => {
                 <NavLink
                   key={link.path}
                   to={link.path}
+                  end={link.path === "/"}
                   className={({ isActive }) => `relative whitespace-nowrap text-sm font-medium tracking-wide transition duration-300 ${isActive ? "text-gold" : scrolled ? "text-gray-700 hover:text-primary" : "text-white hover:text-goldSoft"}`}
                 >
                   {({ isActive }) => (
@@ -108,6 +135,7 @@ const Navbar = () => {
 
       <div
         id="mobile-navigation"
+        ref={mobileNavigationRef}
         className={`fixed inset-0 z-40 lg:hidden ${isOpen ? "visible opacity-100" : "invisible opacity-0"} transition-opacity duration-300`}
         aria-hidden={!isOpen}
       >
@@ -129,7 +157,7 @@ const Navbar = () => {
 
             <nav aria-label="Mobile navigation links" className="flex flex-col gap-6">
               {navLinks.map((link) => (
-                <NavLink key={link.path} to={link.path} onClick={closeMenu} className={({ isActive }) => `text-lg font-medium transition duration-300 ${isActive ? "text-gold" : "text-gray-700 hover:text-primary"}`}>
+                <NavLink key={link.path} to={link.path} end={link.path === "/"} onClick={closeMenu} className={({ isActive }) => `text-lg font-medium transition duration-300 ${isActive ? "text-gold" : "text-gray-700 hover:text-primary"}`}>
                   {link.name}
                 </NavLink>
               ))}
